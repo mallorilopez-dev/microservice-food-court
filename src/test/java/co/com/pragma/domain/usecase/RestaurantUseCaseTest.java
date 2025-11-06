@@ -23,14 +23,14 @@ public class RestaurantUseCaseTest {
     @Mock
     private IUserClientPort iUserClientPort;
 
+    @Mock
+    private RestaurantValidator restaurantValidator;
+
     private RestaurantUseCase restaurantUseCase;
 
     @BeforeEach
     public void setUp() {
-        restaurantUseCase = new RestaurantUseCase(
-                iRestaurantPersistencePort,
-                iUserClientPort
-        );
+        restaurantUseCase = new RestaurantUseCase(iRestaurantPersistencePort, iUserClientPort, restaurantValidator);
     }
 
     @Test
@@ -46,6 +46,7 @@ public class RestaurantUseCaseTest {
 
         final String ROLE_PROPIETARIO = "PROPIETARIO";
 
+        doNothing().when(restaurantValidator).validate(any(RestaurantModel.class));
         when(iRestaurantPersistencePort.existsByNit("123456789")).thenReturn(false);
         when(iUserClientPort.getUserRoleById(1L)).thenReturn(ROLE_PROPIETARIO);
         when(iRestaurantPersistencePort.saveRestaurant(any(RestaurantModel.class)))
@@ -57,6 +58,7 @@ public class RestaurantUseCaseTest {
         assertEquals(1L, savedRestaurant.getOwnerId());
         assertEquals("Restaurante Prueba", savedRestaurant.getName());
 
+        verify(restaurantValidator).validate(restaurantToSave);
         verify(iRestaurantPersistencePort).existsByNit("123456789");
         verify(iUserClientPort).getUserRoleById(1L);
         verify(iRestaurantPersistencePort).saveRestaurant(restaurantToSave);
@@ -68,6 +70,7 @@ public class RestaurantUseCaseTest {
         RestaurantModel restaurantToSave = new RestaurantModel();
         restaurantToSave.setNit("123456789");
 
+        doNothing().when(restaurantValidator).validate(any(RestaurantModel.class));
         when(iRestaurantPersistencePort.existsByNit("123456789")).thenReturn(true);
         DomainException exception = assertThrows(DomainException.class, () -> {
             restaurantUseCase.saveRestaurant(restaurantToSave);
@@ -85,7 +88,7 @@ public class RestaurantUseCaseTest {
         restaurantToSave.setNit("123456789");
         restaurantToSave.setOwnerId(99L);
 
-
+        doNothing().when(restaurantValidator).validate(any(RestaurantModel.class));
         when(iRestaurantPersistencePort.existsByNit("123456789")).thenReturn(false);
         when(iUserClientPort.getUserRoleById(99L)).thenReturn(null);
 
@@ -96,7 +99,7 @@ public class RestaurantUseCaseTest {
 
         assertEquals("El usuario no existe", exception.getMessage());
 
-
+        verify(restaurantValidator).validate(restaurantToSave);
         verify(iRestaurantPersistencePort).existsByNit("123456789");
         verify(iUserClientPort).getUserRoleById(99L);
         verify(iRestaurantPersistencePort, never()).saveRestaurant(any(RestaurantModel.class));
@@ -112,6 +115,7 @@ public class RestaurantUseCaseTest {
 
         final String ROLE_CLIENTE = "CLIENTE";
 
+        doNothing().when(restaurantValidator).validate(any(RestaurantModel.class));
         when(iRestaurantPersistencePort.existsByNit("123456789")).thenReturn(false);
         when(iUserClientPort.getUserRoleById(2L)).thenReturn(ROLE_CLIENTE);
 
@@ -121,8 +125,32 @@ public class RestaurantUseCaseTest {
 
         assertEquals("El usuario no es propietario", exception.getMessage());
 
+        verify(restaurantValidator).validate(restaurantToSave);
         verify(iRestaurantPersistencePort).existsByNit("123456789");
         verify(iUserClientPort).getUserRoleById(2L);
         verify(iRestaurantPersistencePort, never()).saveRestaurant(any(RestaurantModel.class));
     }
+
+    @Test
+    void shouldThrowExceptionIfValidatorFails() {
+
+        RestaurantModel invalidRestaurant = new RestaurantModel();
+        invalidRestaurant.setName("12345");
+
+        doThrow(new DomainException("El nombre del restaurante no puede contener solo números"))
+                .when(restaurantValidator)
+                .validate(invalidRestaurant);
+
+        DomainException exception = assertThrows(DomainException.class, () -> {
+            restaurantUseCase.saveRestaurant(invalidRestaurant);
+        });
+
+        assertEquals("El nombre del restaurante no puede contener solo números", exception.getMessage());
+
+        verify(restaurantValidator).validate(invalidRestaurant);
+        verify(iRestaurantPersistencePort, never()).existsByNit(anyString());
+        verify(iUserClientPort, never()).getUserRoleById(anyLong());
+        verify(iRestaurantPersistencePort, never()).saveRestaurant(any(RestaurantModel.class));
+    }
+
 }

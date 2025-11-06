@@ -12,14 +12,18 @@ public class RestaurantUseCase implements IRestaurantServicePort {
 
     private final IRestaurantPersistencePort restaurantPersistencePort;
     private final IUserClientPort iUserClientPort;
+    private final RestaurantValidator restaurantValidator;
 
-    public RestaurantUseCase(IRestaurantPersistencePort restaurantPersistencePort, IUserClientPort iUserClientPort) {
+    public RestaurantUseCase(IRestaurantPersistencePort restaurantPersistencePort, IUserClientPort iUserClientPort, RestaurantValidator restaurantValidator) {
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.iUserClientPort = iUserClientPort;
+        this.restaurantValidator = restaurantValidator;
     }
 
     @Override
     public RestaurantModel saveRestaurant(RestaurantModel restaurantModel) {
+
+        restaurantValidator.validate(restaurantModel);
 
         if (restaurantPersistencePort.existsByNit(restaurantModel.getNit())) {
             throw new DomainException("Restaurante ya existe");
