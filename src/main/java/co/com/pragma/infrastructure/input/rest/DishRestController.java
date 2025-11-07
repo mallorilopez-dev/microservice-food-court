@@ -1,6 +1,7 @@
 package co.com.pragma.infrastructure.input.rest;
 
 import co.com.pragma.application.dto.request.DishRequestDto;
+import co.com.pragma.application.dto.request.DishUpdateRequestDto;
 import co.com.pragma.application.dto.response.DishResponseDto;
 import co.com.pragma.application.handler.IDishHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,10 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.Map;
@@ -47,5 +45,30 @@ public class DishRestController {
         DishResponseDto response = dishHandler.saveDish(dishRequestDto);
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @Operation(summary = "Actualizar precio y descripción de un plato")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Plato actualizado exitosamente",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = DishResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida (precio 0, descripción vacía)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (no es el propietario)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))),
+            @ApiResponse(responseCode = "404", description = "Plato no encontrado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class)))
+    })
+    @PutMapping("/dish/{id}")
+    public ResponseEntity<DishResponseDto> updateDish(
+            @PathVariable Long id,
+            @Valid @RequestBody DishUpdateRequestDto dishUpdateRequestDto) {
+
+        DishResponseDto response = dishHandler.updateDish(id, dishUpdateRequestDto);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

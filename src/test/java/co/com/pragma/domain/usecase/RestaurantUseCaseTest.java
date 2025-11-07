@@ -4,6 +4,7 @@ import co.com.pragma.domain.exception.DomainException;
 import co.com.pragma.domain.model.RestaurantModel;
 import co.com.pragma.domain.spi.IRestaurantPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
+import co.com.pragma.domain.validation.RestaurantValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

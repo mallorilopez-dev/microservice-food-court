@@ -1,7 +1,7 @@
 package co.com.pragma.infrastructure.exceptionhandler;
 
 import co.com.pragma.domain.exception.DomainException;
-import co.com.pragma.infrastructure.exception.NoDataFoundException;
+import co.com.pragma.domain.exception.NoDataFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -19,10 +19,10 @@ public class ControllerAdvisor {
     private static final String MESSAGE = "message";
 
     @ExceptionHandler(NoDataFoundException.class)
-    public ResponseEntity<Map<String, String>> handleNoDataFoundException(
-            NoDataFoundException ignoredNoDataFoundException) {
+    public ResponseEntity<Map<String, String>> handleNoDataFoundException(NoDataFoundException noDataFoundException) {
+        String msg = noDataFoundException.getMessage() == null ? ExceptionResponse.NO_DATA_FOUND.getMessage() : noDataFoundException.getMessage();
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Collections.singletonMap(MESSAGE, ExceptionResponse.NO_DATA_FOUND.getMessage()));
+                .body(Collections.singletonMap(MESSAGE, msg));
     }
 
     @ExceptionHandler(DomainException.class)

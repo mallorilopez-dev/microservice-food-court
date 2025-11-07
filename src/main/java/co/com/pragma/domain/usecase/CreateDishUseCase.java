@@ -1,6 +1,6 @@
 package co.com.pragma.domain.usecase;
 
-import co.com.pragma.domain.api.IDishServicePort;
+import co.com.pragma.domain.api.ICreateDishServicePort;
 import co.com.pragma.domain.exception.DomainException;
 import co.com.pragma.domain.model.DishModel;
 import co.com.pragma.domain.model.RestaurantModel;
@@ -8,8 +8,9 @@ import co.com.pragma.domain.spi.ICategoryPersistencePort;
 import co.com.pragma.domain.spi.IDishPersistencePort;
 import co.com.pragma.domain.spi.IRestaurantPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
+import co.com.pragma.domain.validation.CreateDishValidator;
 
-public class DishUseCase implements IDishServicePort {
+public class CreateDishUseCase implements ICreateDishServicePort {
 
     private static final String ROLE_PROPIETARIO = "PROPIETARIO";
 
@@ -17,19 +18,19 @@ public class DishUseCase implements IDishServicePort {
     private final IRestaurantPersistencePort restaurantPersistencePort;
     private final ICategoryPersistencePort categoryPersistencePort;
     private final IUserClientPort userClientPort;
-    private final DishValidator dishValidator;
+    private final CreateDishValidator createDishValidator;
 
-    public DishUseCase(IDishPersistencePort dishPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, ICategoryPersistencePort categoryPersistencePort, IUserClientPort userClientPort, DishValidator dishValidator) {
+    public CreateDishUseCase(IDishPersistencePort dishPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, ICategoryPersistencePort categoryPersistencePort, IUserClientPort userClientPort, CreateDishValidator createDishValidator) {
         this.dishPersistencePort = dishPersistencePort;
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.categoryPersistencePort = categoryPersistencePort;
         this.userClientPort = userClientPort;
-        this.dishValidator = dishValidator;
+        this.createDishValidator = createDishValidator;
     }
 
     @Override
     public DishModel saveDish(DishModel dishModel) {
-        dishValidator.validate(dishModel);
+        createDishValidator.validate(dishModel);
 
         RestaurantModel restaurant = restaurantPersistencePort.getRestaurantById(dishModel.getRestaurantId());
         if (restaurant == null) {

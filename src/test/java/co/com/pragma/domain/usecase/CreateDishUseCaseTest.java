@@ -7,6 +7,7 @@ import co.com.pragma.domain.spi.IDishPersistencePort;
 import co.com.pragma.domain.spi.IRestaurantPersistencePort;
 import co.com.pragma.domain.spi.ICategoryPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
+import co.com.pragma.domain.validation.CreateDishValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,7 +21,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class DishUseCaseTest {
+public class CreateDishUseCaseTest {
 
     @Mock
     private IDishPersistencePort dishPersistencePort;
@@ -31,18 +32,18 @@ public class DishUseCaseTest {
     @Mock
     private IUserClientPort userClientPort;
     @Mock
-    private DishValidator dishValidator;
+    private CreateDishValidator createDishValidator;
 
-    private DishUseCase dishUseCase;
+    private CreateDishUseCase dishUseCase;
 
     @BeforeEach
     public void setUp() {
-        dishUseCase = new DishUseCase(
+        dishUseCase = new CreateDishUseCase(
                 dishPersistencePort,
                 restaurantPersistencePort,
                 categoryPersistencePort,
                 userClientPort,
-                dishValidator
+                createDishValidator
         );
     }
 
@@ -66,7 +67,7 @@ public class DishUseCaseTest {
         restaurant.setId(1L);
         restaurant.setOwnerId(2L);
 
-        doNothing().when(dishValidator).validate(any(DishModel.class));
+        doNothing().when(createDishValidator).validate(any(DishModel.class));
 
         when(restaurantPersistencePort.getRestaurantById(1L)).thenReturn(restaurant);
         when(categoryPersistencePort.getCategoryIdByName("Categoría Válida")).thenReturn(3L);
@@ -80,7 +81,7 @@ public class DishUseCaseTest {
         assertEquals(3L, saved.getCategoryId());
         assertEquals(true, saved.getActive());
 
-        verify(dishValidator).validate(dish);
+        verify(createDishValidator).validate(dish);
         verify(restaurantPersistencePort).getRestaurantById(1L);
         verify(categoryPersistencePort).getCategoryIdByName("Categoría Válida");
         verify(userClientPort).getUserRoleById(2L);
@@ -92,7 +93,7 @@ public class DishUseCaseTest {
         DishModel dish = new DishModel();
 
         doThrow(new DomainException("El precio del plato debe ser mayor a cero"))
-                .when(dishValidator)
+                .when(createDishValidator)
                 .validate(any(DishModel.class));
 
         DomainException ex = assertThrows(DomainException.class, () -> {
@@ -102,7 +103,7 @@ public class DishUseCaseTest {
         assertEquals("El precio del plato debe ser mayor a cero", ex.getMessage());
 
 
-        verify(dishValidator).validate(dish);
+        verify(createDishValidator).validate(dish);
         verify(restaurantPersistencePort, never()).getRestaurantById(anyLong());
         verify(dishPersistencePort, never()).saveDish(any(DishModel.class));
     }
@@ -114,7 +115,7 @@ public class DishUseCaseTest {
         DishModel dish = createValidDishModel();
         dish.setRestaurantId(99L);
 
-        doNothing().when(dishValidator).validate(any(DishModel.class));
+        doNothing().when(createDishValidator).validate(any(DishModel.class));
 
         when(restaurantPersistencePort.getRestaurantById(99L)).thenReturn(null);
 
@@ -124,7 +125,7 @@ public class DishUseCaseTest {
 
         assertEquals("El restaurante asociado no existe", ex.getMessage());
 
-        verify(dishValidator).validate(dish);
+        verify(createDishValidator).validate(dish);
         verify(restaurantPersistencePort).getRestaurantById(99L);
         verify(categoryPersistencePort, never()).getCategoryIdByName(anyString());
         verify(dishPersistencePort, never()).saveDish(any(DishModel.class));
@@ -140,7 +141,7 @@ public class DishUseCaseTest {
         restaurant.setId(1L);
         restaurant.setOwnerId(2L);
 
-        doNothing().when(dishValidator).validate(any(DishModel.class));
+        doNothing().when(createDishValidator).validate(any(DishModel.class));
         when(restaurantPersistencePort.getRestaurantById(1L)).thenReturn(restaurant);
         when(categoryPersistencePort.getCategoryIdByName("CATEGORIA_INVENTADA")).thenReturn(null);
 
@@ -150,7 +151,7 @@ public class DishUseCaseTest {
 
         assertEquals("La categoría no existe", ex.getMessage());
 
-        verify(dishValidator).validate(dish);
+        verify(createDishValidator).validate(dish);
         verify(restaurantPersistencePort).getRestaurantById(1L);
         verify(categoryPersistencePort).getCategoryIdByName("CATEGORIA_INVENTADA");
         verify(userClientPort, never()).getUserRoleById(anyLong());
@@ -166,7 +167,7 @@ public class DishUseCaseTest {
         restaurant.setId(1L);
         restaurant.setOwnerId(3L);
 
-        doNothing().when(dishValidator).validate(any(DishModel.class));
+        doNothing().when(createDishValidator).validate(any(DishModel.class));
         when(restaurantPersistencePort.getRestaurantById(1L)).thenReturn(restaurant);
         when(categoryPersistencePort.getCategoryIdByName(anyString())).thenReturn(3L);
         when(userClientPort.getUserRoleById(3L)).thenReturn("CLIENTE");
@@ -177,7 +178,7 @@ public class DishUseCaseTest {
 
         assertEquals("El usuario no es el propietario del restaurante", ex.getMessage());
 
-        verify(dishValidator).validate(dish);
+        verify(createDishValidator).validate(dish);
         verify(restaurantPersistencePort).getRestaurantById(1L);
         verify(categoryPersistencePort).getCategoryIdByName(anyString());
         verify(userClientPort).getUserRoleById(3L);

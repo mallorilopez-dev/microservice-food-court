@@ -1,10 +1,10 @@
-package co.com.pragma.domain.usecase;
+package co.com.pragma.domain.validation;
 
 
 import co.com.pragma.domain.exception.DomainException;
 import co.com.pragma.domain.model.DishModel;
 
-public class DishValidator {
+public class CreateDishValidator {
 
     public void validate(DishModel dishModel) {
 

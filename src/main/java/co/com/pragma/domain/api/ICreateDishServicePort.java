@@ -2,7 +2,8 @@ package co.com.pragma.domain.api;
 
 import co.com.pragma.domain.model.DishModel;
 
-public interface IDishServicePort {
+public interface ICreateDishServicePort {
     DishModel saveDish(DishModel dishModel);
+
 }
 

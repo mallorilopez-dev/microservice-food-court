@@ -18,5 +18,12 @@ public class DishJpaAdapter implements IDishPersistencePort {
         DishEntity entity = dishRepository.save(dishEntityMapper.toEntity(dishModel));
         return dishEntityMapper.toModel(entity);
     }
+
+    @Override
+    public DishModel getDishById(Long id) {
+        return dishRepository.findById(id)
+                .map(dishEntityMapper::toModel)
+                .orElse(null);
+    }
 }
 
