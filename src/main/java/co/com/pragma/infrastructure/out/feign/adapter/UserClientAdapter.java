@@ -16,7 +16,6 @@ public class UserClientAdapter implements IUserClientPort {
     @Override
     public String getUserRoleById(Long userId) {
         try {
-
             UserResponseDto response = userFeignClient.getUserById(userId);
             log.info("Rol obtenido para userId {}: {}", userId, response.getRole());
             return response.getRole();

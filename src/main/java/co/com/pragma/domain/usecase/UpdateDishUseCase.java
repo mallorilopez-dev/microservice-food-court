@@ -25,7 +25,7 @@ public class UpdateDishUseCase implements IUpdateDishServicePort {
     }
 
     @Override
-    public DishModel updateDish(Long id, DishModel dishModel) {
+    public DishModel updateDish(Long id, DishModel dishModel, Long ownerId) {
         updateDishValidator.validate(dishModel);
 
         DishModel dishModify = iDishPersistencePort.getDishById(id);
@@ -36,6 +36,10 @@ public class UpdateDishUseCase implements IUpdateDishServicePort {
         RestaurantModel restaurant = restaurantPersistencePort.getRestaurantById(dishModify.getRestaurantId());
         if (restaurant == null) {
             throw new DomainException("El Id del restaurante indicado no existe");
+        }
+
+        if(!restaurant.getOwnerId().equals(ownerId)) {
+            throw new DomainException("El usuario que desea modificar el plato no es el propietario del restaurante");
         }
 
         dishModify.setPrice(dishModel.getPrice());

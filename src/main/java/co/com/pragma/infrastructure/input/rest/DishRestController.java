@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -40,6 +41,7 @@ public class DishRestController {
                             schema = @Schema(implementation = Map.class))
             )
     })
+    @PreAuthorize("hasRole('PROPIETARIO')")
     @PostMapping("/dish")
     public ResponseEntity<DishResponseDto> saveDish(@Valid @RequestBody DishRequestDto dishRequestDto) {
         DishResponseDto response = dishHandler.saveDish(dishRequestDto);
@@ -62,6 +64,7 @@ public class DishRestController {
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = Map.class)))
     })
+    @PreAuthorize("hasRole('PROPIETARIO')")
     @PutMapping("/dish/{id}")
     public ResponseEntity<DishResponseDto> updateDish(
             @PathVariable Long id,

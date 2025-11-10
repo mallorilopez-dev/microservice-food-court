@@ -65,7 +65,7 @@ public class BeanConfiguration {
 
     @Bean
     public ICreateDishServicePort iCreateDishServicePort() {
-        return new CreateDishUseCase(dishPersistencePort(), restaurantPersistencePort(), categoryPersistencePort(), userClientPort(iUserFeignClient), createDishValidator());
+        return new CreateDishUseCase(dishPersistencePort(), restaurantPersistencePort(), categoryPersistencePort(), createDishValidator());
     }
 
     @Bean

@@ -14,3 +14,8 @@ spring:
     show-sql: true
 appDescription: "Plaza de Comidas - ms-food-court"
 appVersion: "1.0.0"
+
+security:
+  jwt:
+    secret: "7ZrclFiaeUIdz6jSWJVBKRWMLz2bgnbY1RlEelutjZd"
+    expiration-seconds: 36000

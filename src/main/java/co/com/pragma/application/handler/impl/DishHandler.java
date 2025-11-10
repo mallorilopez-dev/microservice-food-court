@@ -10,6 +10,8 @@ import co.com.pragma.domain.api.ICreateDishServicePort;
 import co.com.pragma.domain.api.IUpdateDishServicePort;
 import co.com.pragma.domain.model.DishModel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,15 +28,33 @@ public class DishHandler implements IDishHandler {
     @Override
     public DishResponseDto saveDish(DishRequestDto dishRequestDto) {
         DishModel model = dishRequestMapper.toModel(dishRequestDto);
-        DishModel saved = iCreateDishServicePort.saveDish(model);
+        Long ownerIdFromToken = getUserIdFromToken();
+        DishModel saved = iCreateDishServicePort.saveDish(model, ownerIdFromToken);
         return dishResponseMapper.toResponse(saved);
     }
 
     @Override
     public DishResponseDto updateDish(Long id, DishUpdateRequestDto dishUpdateRequestDto) {
         DishModel model = dishRequestMapper.toModel(dishUpdateRequestDto);
-        DishModel updated = iUpdateDishServicePort.updateDish(id, model);
+        Long ownerIdFromToken = getUserIdFromToken();
+        DishModel updated = iUpdateDishServicePort.updateDish(id, model, ownerIdFromToken);
         return dishResponseMapper.toResponse(updated);
+    }
+
+    private Long getUserIdFromToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getPrincipal())) {
+            throw new IllegalStateException("Usuario no autenticado");
+        }
+
+        Object principal = authentication.getPrincipal();
+
+        if (!(principal instanceof Long)) {
+            throw new IllegalStateException("El 'principal' de autenticación no es de tipo Long.");
+        }
+
+        return (Long) principal;
     }
 }
 
