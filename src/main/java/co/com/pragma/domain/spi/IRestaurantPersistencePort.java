@@ -6,4 +6,5 @@ public interface IRestaurantPersistencePort {
     RestaurantModel saveRestaurant(RestaurantModel restaurantModel);
     Boolean existsByNit(String nit);
     RestaurantModel getRestaurantById(Long id);
+    Boolean existsByOwnerIdAndRestaurantId(Long ownerId, Long restaurantId);
 }

@@ -28,4 +28,9 @@ public class RestaurantJpaAdapter implements IRestaurantPersistencePort {
     public RestaurantModel getRestaurantById(Long id) {
         return restaurantEntityMapper.toModel(restaurantRepository.findById(id).orElse(null));
     }
+
+    @Override
+    public Boolean existsByOwnerIdAndRestaurantId(Long ownerId, Long restaurantId) {
+        return restaurantRepository.existsByIdAndOwnerId(restaurantId, ownerId);
+    }
 }
