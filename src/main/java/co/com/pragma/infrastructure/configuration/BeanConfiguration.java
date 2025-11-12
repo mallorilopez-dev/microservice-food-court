@@ -1,18 +1,12 @@
 package co.com.pragma.infrastructure.configuration;
 
-import co.com.pragma.domain.api.ICreateDishServicePort;
-import co.com.pragma.domain.api.IOwnerRestaurantServicePort;
-import co.com.pragma.domain.api.IRestaurantServicePort;
-import co.com.pragma.domain.api.IUpdateDishServicePort;
+import co.com.pragma.domain.api.*;
 import co.com.pragma.domain.spi.IRestaurantPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
 import co.com.pragma.domain.spi.ICategoryPersistencePort;
 import co.com.pragma.domain.spi.IDishPersistencePort;
-import co.com.pragma.domain.usecase.CreateDishUseCase;
+import co.com.pragma.domain.usecase.*;
 import co.com.pragma.domain.validation.CreateDishValidator;
-import co.com.pragma.domain.usecase.RestaurantUseCase;
-import co.com.pragma.domain.usecase.UpdateDishUseCase;
-import co.com.pragma.domain.usecase.OwnerRestaurantUseCase;
 import co.com.pragma.domain.validation.RestaurantValidator;
 import co.com.pragma.domain.validation.UpdateDishValidator;
 import co.com.pragma.infrastructure.out.feign.adapter.UserClientAdapter;
@@ -93,5 +87,10 @@ public class BeanConfiguration {
     @Bean
     public IOwnerRestaurantServicePort ownerRestaurantServicePort() {
         return new OwnerRestaurantUseCase(restaurantPersistencePort());
+    }
+
+    @Bean
+    public IUpdateStatusDishServicePort iUpdateStatusDishServicePort() {
+        return new UpdateStatusDishUseCase(dishPersistencePort(), restaurantPersistencePort());
     }
 }

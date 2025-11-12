@@ -30,16 +30,16 @@ public class UpdateDishUseCase implements IUpdateDishServicePort {
 
         DishModel dishModify = iDishPersistencePort.getDishById(id);
         if (dishModify == null) {
-            throw new NoDataFoundException("El plato que desea modificar no existe");
+            throw new NoDataFoundException("El plato que quiere modificar no existe");
         }
 
         RestaurantModel restaurant = restaurantPersistencePort.getRestaurantById(dishModify.getRestaurantId());
         if (restaurant == null) {
-            throw new DomainException("El Id del restaurante indicado no existe");
+            throw new DomainException("El Id del restaurante que indica no existe");
         }
 
         if(!restaurant.getOwnerId().equals(ownerId)) {
-            throw new DomainException("El usuario que desea modificar el plato no es el propietario del restaurante");
+            throw new DomainException("El usuario que quiere modificar el plato no es el propietario del restaurante");
         }
 
         dishModify.setPrice(dishModel.getPrice());

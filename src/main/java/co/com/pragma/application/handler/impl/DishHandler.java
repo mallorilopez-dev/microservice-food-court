@@ -2,12 +2,14 @@ package co.com.pragma.application.handler.impl;
 
 import co.com.pragma.application.dto.request.DishRequestDto;
 import co.com.pragma.application.dto.request.DishUpdateRequestDto;
+import co.com.pragma.application.dto.request.UpdateStatusDishRequestDto;
 import co.com.pragma.application.dto.response.DishResponseDto;
 import co.com.pragma.application.handler.IDishHandler;
 import co.com.pragma.application.mapper.IDishRequestMapper;
 import co.com.pragma.application.mapper.IDishResponseMapper;
 import co.com.pragma.domain.api.ICreateDishServicePort;
 import co.com.pragma.domain.api.IUpdateDishServicePort;
+import co.com.pragma.domain.api.IUpdateStatusDishServicePort;
 import co.com.pragma.domain.model.DishModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -24,6 +26,7 @@ public class DishHandler implements IDishHandler {
     private final IUpdateDishServicePort iUpdateDishServicePort;
     private final IDishRequestMapper dishRequestMapper;
     private final IDishResponseMapper dishResponseMapper;
+    private final IUpdateStatusDishServicePort iUpdateStatusDishServicePort;
 
     @Override
     public DishResponseDto saveDish(DishRequestDto dishRequestDto) {
@@ -38,6 +41,13 @@ public class DishHandler implements IDishHandler {
         DishModel model = dishRequestMapper.toModel(dishUpdateRequestDto);
         Long ownerIdFromToken = getUserIdFromToken();
         DishModel updated = iUpdateDishServicePort.updateDish(id, model, ownerIdFromToken);
+        return dishResponseMapper.toResponse(updated);
+    }
+
+    @Override
+    public DishResponseDto updateStatusDish(Long id, Boolean newActiveStatus) {
+        Long ownerIdFromToken = getUserIdFromToken();
+        DishModel updated = iUpdateStatusDishServicePort.updateStatusDish(id, newActiveStatus, ownerIdFromToken);
         return dishResponseMapper.toResponse(updated);
     }
 

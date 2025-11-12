@@ -2,6 +2,7 @@ package co.com.pragma.infrastructure.input.rest;
 
 import co.com.pragma.application.dto.request.DishRequestDto;
 import co.com.pragma.application.dto.request.DishUpdateRequestDto;
+import co.com.pragma.application.dto.request.UpdateStatusDishRequestDto;
 import co.com.pragma.application.dto.response.DishResponseDto;
 import co.com.pragma.application.handler.IDishHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -73,5 +74,24 @@ public class DishRestController {
         DishResponseDto response = dishHandler.updateDish(id, dishUpdateRequestDto);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+
+    @Operation(summary = "Activar o desactivar un plato")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Estado del plato actualizado"),
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida ('active' es nulo)"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (no es el propietario)"),
+            @ApiResponse(responseCode = "404", description = "Plato no encontrado")
+    })
+    @PreAuthorize("hasRole('PROPIETARIO')")
+    @PatchMapping("/dish/{id}/status")
+    public ResponseEntity<DishResponseDto> updateDishStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateStatusDishRequestDto requestDto) {
+
+        DishResponseDto updatedDish = dishHandler.updateStatusDish(id, requestDto.getActive());
+
+        return ResponseEntity.ok(updatedDish);
     }
 }
