@@ -8,14 +8,14 @@ import co.com.pragma.domain.spi.IUserClientPort;
 import co.com.pragma.domain.validation.RestaurantValidator;
 
 
-public class RestaurantUseCase implements IRestaurantServicePort {
+public class CreateRestaurantUseCase implements IRestaurantServicePort {
     private static final String ROLE_PROPIETARIO = "PROPIETARIO";
 
     private final IRestaurantPersistencePort restaurantPersistencePort;
     private final IUserClientPort iUserClientPort;
     private final RestaurantValidator restaurantValidator;
 
-    public RestaurantUseCase(IRestaurantPersistencePort restaurantPersistencePort, IUserClientPort iUserClientPort, RestaurantValidator restaurantValidator) {
+    public CreateRestaurantUseCase(IRestaurantPersistencePort restaurantPersistencePort, IUserClientPort iUserClientPort, RestaurantValidator restaurantValidator) {
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.iUserClientPort = iUserClientPort;
         this.restaurantValidator = restaurantValidator;

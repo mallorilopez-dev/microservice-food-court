@@ -16,7 +16,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class RestaurantUseCaseTest {
+public class CreateRestaurantUseCaseTest {
 
     @Mock
     private IRestaurantPersistencePort iRestaurantPersistencePort;
@@ -27,11 +27,11 @@ public class RestaurantUseCaseTest {
     @Mock
     private RestaurantValidator restaurantValidator;
 
-    private RestaurantUseCase restaurantUseCase;
+    private CreateRestaurantUseCase createRestaurantUseCase;
 
     @BeforeEach
     public void setUp() {
-        restaurantUseCase = new RestaurantUseCase(iRestaurantPersistencePort, iUserClientPort, restaurantValidator);
+        createRestaurantUseCase = new CreateRestaurantUseCase(iRestaurantPersistencePort, iUserClientPort, restaurantValidator);
     }
 
     @Test
@@ -53,7 +53,7 @@ public class RestaurantUseCaseTest {
         when(iRestaurantPersistencePort.saveRestaurant(any(RestaurantModel.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        RestaurantModel savedRestaurant = restaurantUseCase.saveRestaurant(restaurantToSave);
+        RestaurantModel savedRestaurant = createRestaurantUseCase.saveRestaurant(restaurantToSave);
 
         assertNotNull(savedRestaurant);
         assertEquals(1L, savedRestaurant.getOwnerId());
@@ -74,7 +74,7 @@ public class RestaurantUseCaseTest {
         doNothing().when(restaurantValidator).validate(any(RestaurantModel.class));
         when(iRestaurantPersistencePort.existsByNit("123456789")).thenReturn(true);
         DomainException exception = assertThrows(DomainException.class, () -> {
-            restaurantUseCase.saveRestaurant(restaurantToSave);
+            createRestaurantUseCase.saveRestaurant(restaurantToSave);
         });
 
         assertEquals("Restaurante ya existe", exception.getMessage());
@@ -95,7 +95,7 @@ public class RestaurantUseCaseTest {
 
 
         DomainException exception = assertThrows(DomainException.class, () -> {
-            restaurantUseCase.saveRestaurant(restaurantToSave);
+            createRestaurantUseCase.saveRestaurant(restaurantToSave);
         });
 
         assertEquals("El usuario no existe", exception.getMessage());
@@ -121,7 +121,7 @@ public class RestaurantUseCaseTest {
         when(iUserClientPort.getUserRoleById(2L)).thenReturn(ROLE_CLIENTE);
 
         DomainException exception = assertThrows(DomainException.class, () -> {
-            restaurantUseCase.saveRestaurant(restaurantToSave);
+            createRestaurantUseCase.saveRestaurant(restaurantToSave);
         });
 
         assertEquals("El usuario no es propietario", exception.getMessage());
@@ -143,7 +143,7 @@ public class RestaurantUseCaseTest {
                 .validate(invalidRestaurant);
 
         DomainException exception = assertThrows(DomainException.class, () -> {
-            restaurantUseCase.saveRestaurant(invalidRestaurant);
+            createRestaurantUseCase.saveRestaurant(invalidRestaurant);
         });
 
         assertEquals("El nombre del restaurante no puede contener solo números", exception.getMessage());
