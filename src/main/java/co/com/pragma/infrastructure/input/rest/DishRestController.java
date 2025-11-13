@@ -3,14 +3,18 @@ package co.com.pragma.infrastructure.input.rest;
 import co.com.pragma.application.dto.request.DishRequestDto;
 import co.com.pragma.application.dto.request.DishUpdateRequestDto;
 import co.com.pragma.application.dto.request.UpdateStatusDishRequestDto;
+import co.com.pragma.application.dto.response.DishListResponseDto;
 import co.com.pragma.application.dto.response.DishResponseDto;
 import co.com.pragma.application.handler.IDishHandler;
+import co.com.pragma.domain.model.pagination.PaginationRequest;
+import co.com.pragma.domain.model.pagination.PaginationResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -93,5 +97,26 @@ public class DishRestController {
         DishResponseDto updatedDish = dishHandler.updateStatusDish(id, requestDto.getActive());
 
         return ResponseEntity.ok(updatedDish);
+    }
+
+    @GetMapping("/restaurant/{restaurantId}")
+    @PreAuthorize("hasRole('CLIENTE')")
+    public ResponseEntity<PaginationResponse<DishListResponseDto>> listDishes(
+            @PathVariable Long restaurantId,
+            @RequestParam(required = false) Long categoryId,
+            Pageable pageable) {
+
+        PaginationRequest paginationRequest = new PaginationRequest();
+        paginationRequest.setPageNumber(pageable.getPageNumber());
+        paginationRequest.setPageSize(pageable.getPageSize());
+
+        // 2. Llamar al handler con todos los datos
+        PaginationResponse<DishListResponseDto> response = dishHandler.listDishes(
+                restaurantId,
+                categoryId,
+                paginationRequest
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

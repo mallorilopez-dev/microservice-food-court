@@ -99,5 +99,10 @@ public class BeanConfiguration {
         return new ListRestaurantUseCase(restaurantPersistencePort());
     }
 
+    @Bean
+    public IListDishesServicePort iListDishesServicePort() {
+        return new ListDishesUseCase(dishPersistencePort(), restaurantPersistencePort(), categoryPersistencePort());
+    }
+
 
 }
