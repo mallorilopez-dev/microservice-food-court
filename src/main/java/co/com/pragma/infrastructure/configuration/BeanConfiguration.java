@@ -1,10 +1,7 @@
 package co.com.pragma.infrastructure.configuration;
 
 import co.com.pragma.domain.api.*;
-import co.com.pragma.domain.spi.IRestaurantPersistencePort;
-import co.com.pragma.domain.spi.IUserClientPort;
-import co.com.pragma.domain.spi.ICategoryPersistencePort;
-import co.com.pragma.domain.spi.IDishPersistencePort;
+import co.com.pragma.domain.spi.*;
 import co.com.pragma.domain.usecase.*;
 import co.com.pragma.domain.validation.CreateDishValidator;
 import co.com.pragma.domain.validation.RestaurantValidator;
@@ -33,6 +30,7 @@ public class BeanConfiguration {
     private final IDishEntityMapper dishEntityMapper;
     private final ICategoryRepository categoryRepository;
     private final IUserFeignClient iUserFeignClient;
+    private final IOrderPersistencePort iOrderPersistencePort;
 
     @Bean
     public IRestaurantServicePort restaurantServicePort() {
@@ -102,6 +100,15 @@ public class BeanConfiguration {
     @Bean
     public IListDishesServicePort iListDishesServicePort() {
         return new ListDishesUseCase(dishPersistencePort(), restaurantPersistencePort(), categoryPersistencePort());
+    }
+
+    @Bean
+    public ICreateOrderServicePort createOrderServicePort() {
+        return new CreateOrderUseCase(
+                iOrderPersistencePort,
+                restaurantPersistencePort(),
+                dishPersistencePort()
+        );
     }
 
 

@@ -1,0 +1,43 @@
+package co.com.pragma.domain.exception;
+
+/**
+ * Diccionario centralizado de mensajes de error del dominio.
+ * Cada error tiene un código único (ej. DE001) y un mensaje.
+ */
+public enum DomainErrorMessages {
+
+    // --- Pedidos
+    CUSTOMER_HAS_ACTIVE_ORDER("DE001", "El cliente ya tiene un pedido en proceso."),
+    RESTAURANT_NOT_FOUND("DE002", "El restaurante asociado no existe."),
+    DISH_NOT_FOUND("DE003", "El plato con ID %s no existe."), // %s es un placeholder
+    DISH_NOT_ACTIVE("DE004", "El plato '%s' no está disponible."),
+    DISH_DOES_NOT_BELONG_TO_RESTAURANT("DE005", "El plato \"id:%s - %s\" no pertenece a este restaurante.");
+
+
+    private final String code;
+    private final String message;
+
+    DomainErrorMessages(String code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    /**
+     * Devuelve el mensaje formateado, reemplazando los placeholders (%s)
+     * con los argumentos proporcionados.
+     *
+     * @param args Los valores para reemplazar en el mensaje.
+     * @return El mensaje de error formateado.
+     */
+    public String format(Object... args) {
+        return String.format(this.message, args);
+    }
+}
