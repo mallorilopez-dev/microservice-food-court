@@ -62,6 +62,17 @@ public class OrderJpaAdapter implements IOrderPersistencePort {
         return translatePageToPaginationResponse(entityPage);
     }
 
+    @Override
+    public OrderModel getOrderById(Long orderId) {
+        OrderEntity entity = orderRepository.findById(orderId).orElse(null);
+
+        if (entity == null) {
+            return null;
+        }
+
+        return orderEntityMapper.toModel(entity);
+    }
+
     /**
      * Método helper privado para traducir Page<Entity> a PaginationResponse<Model>
      */

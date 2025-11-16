@@ -6,6 +6,7 @@ import co.com.pragma.application.handler.IOrderHandler;
 import co.com.pragma.domain.model.pagination.PaginationRequest;
 import co.com.pragma.domain.model.pagination.PaginationResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -103,4 +104,26 @@ public class OrderRestController {
 
         return ResponseEntity.ok(response);
     }
+
+    @Operation(summary = "Asignarse a un pedido y cambiar estado a 'en preparación'")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pedido asignado y actualizado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = OrderResponseDto.class))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (no es EMPLEADO)"),
+            @ApiResponse(responseCode = "404", description = "Pedido no encontrado"),
+            @ApiResponse(responseCode = "409", description = "Conflicto de negocio (ej. el pedido no está PENDIENTE)")
+    })
+@PatchMapping("order/{orderId}/assign")
+@PreAuthorize("hasRole('EMPLEADO')")
+public ResponseEntity<OrderResponseDto> assignOrderToEmployee(
+        @Parameter(description = "ID del pedido a asignar")
+        @PathVariable Long orderId) {
+
+    OrderResponseDto response = orderHandler.assignOrder(orderId);
+
+    return ResponseEntity.ok(response);
+}
 }

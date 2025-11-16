@@ -14,7 +14,10 @@ public enum DomainErrorMessages {
     DISH_DOES_NOT_BELONG_TO_RESTAURANT("DE005", "El plato \"id:%s - %s\" no pertenece a este restaurante."),
     EMPLOYEE_NOT_ASSIGNED("DE021", "El empleado no está asignado a ningún restaurante."),
     INVALID_STATUS("DE022", "El estado '%s' no es válido."),
-    STATUS_IS_REQUIRED("DE023", "El estado es necesario para filtrar la lista.");
+    STATUS_IS_REQUIRED("DE023", "El estado es necesario para filtrar la lista."),
+    ORDER_NOT_FOUND("DE024", "El pedido con ID %s no existe."),
+    EMPLOYEE_NOT_FROM_THIS_RESTAURANT("DE025", "El empleado no pertenece al restaurante de este pedido."),
+    ORDER_NOT_IN_PENDING_STATE("DE026", "El pedido no puede ser asignado, ya no está en estado PENDIENTE.");
 
     private final String code;
     private final String message;

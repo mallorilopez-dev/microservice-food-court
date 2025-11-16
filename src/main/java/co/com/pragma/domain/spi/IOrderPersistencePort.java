@@ -9,4 +9,5 @@ public interface IOrderPersistencePort {
     OrderModel saveOrder(OrderModel orderModel);
     boolean existsActiveOrderForCustomer(Long customerId);
     PaginationResponse<OrderModel> listOrdersByRestaurantAndStatus(Long restaurantId, OrderStatus status, PaginationRequest request);
+    OrderModel getOrderById(Long orderId);
 }

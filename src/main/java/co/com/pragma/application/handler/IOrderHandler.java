@@ -8,4 +8,5 @@ import co.com.pragma.domain.model.pagination.PaginationResponse;
 public interface IOrderHandler {
     OrderResponseDto createOrder(OrderRequestDto orderRequestDto);
     PaginationResponse<OrderResponseDto> listOrdersByStatus( String status, PaginationRequest request);
+    OrderResponseDto assignOrder(Long orderId);
 }

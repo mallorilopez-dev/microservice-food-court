@@ -5,6 +5,7 @@ import co.com.pragma.application.dto.response.OrderResponseDto;
 import co.com.pragma.application.handler.IOrderHandler;
 import co.com.pragma.application.mapper.IOrderRequestMapper;
 import co.com.pragma.application.mapper.IOrderResponseMapper;
+import co.com.pragma.domain.api.IAssignOrderServicePort;
 import co.com.pragma.domain.api.ICreateOrderServicePort;
 import co.com.pragma.domain.api.IListOrdersServicePort;
 import co.com.pragma.domain.model.OrderModel;
@@ -23,6 +24,7 @@ public class OrderHandler implements IOrderHandler {
     private final IOrderRequestMapper orderRequestMapper;
     private final IOrderResponseMapper orderResponseMapper;
     private final IListOrdersServicePort listOrdersServicePort;
+    private final IAssignOrderServicePort assignOrderServicePort;
 
     @Override
     public OrderResponseDto createOrder(OrderRequestDto orderRequestDto) {
@@ -45,6 +47,14 @@ public class OrderHandler implements IOrderHandler {
         );
 
         return modelPage.map(orderResponseMapper::toResponse);
+    }
+
+    @Override
+    public OrderResponseDto assignOrder(Long orderId) {
+        Long employeeIdFromToken = getUserIdFromToken();
+        OrderModel updatedOrder = assignOrderServicePort.assignOrder(orderId, employeeIdFromToken);
+
+        return orderResponseMapper.toResponse(updatedOrder);
     }
 
     private Long getUserIdFromToken() {

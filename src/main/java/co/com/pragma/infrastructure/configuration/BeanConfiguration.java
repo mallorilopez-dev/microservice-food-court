@@ -117,5 +117,10 @@ public class BeanConfiguration {
         return new ListOrdersUseCase(iOrderPersistencePort, userClientPort(iUserFeignClient) );
     }
 
+    @Bean
+    public IAssignOrderServicePort iAssignOrderServicePort() {
+        return new AssignOrderUseCase(iOrderPersistencePort, userClientPort(iUserFeignClient));
+    }
+
 
 }
