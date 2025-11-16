@@ -11,3 +11,4 @@ import org.mapstruct.ReportingPolicy;
 public interface IListDishResponseMapper {
     DishListResponseDto toResponse(DishModel dishModel);
 }
+

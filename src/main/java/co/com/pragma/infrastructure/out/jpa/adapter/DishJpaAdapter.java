@@ -44,24 +44,20 @@ public class DishJpaAdapter implements IDishPersistencePort {
                 Sort.by("name").ascending()
         );
 
-        // 2. Llamar al repositorio (solo por restaurante)
         Page<DishEntity> entityPage = dishRepository.findByRestaurantIdAndActive(restaurantId, true, pageable);
 
-        // 3. Traducir la respuesta a nuestro POJO
         return translatePageToPaginationResponse(entityPage);
     }
 
     @Override
     public PaginationResponse<DishModel> listDishesByRestaurantAndCategory(Long restaurantId, Long categoryId, PaginationRequest request) {
 
-        // 1. Crear el Pageable de Spring (ordenado por nombre)
         Pageable pageable = PageRequest.of(
                 request.getPageNumber(),
                 request.getPageSize(),
                 Sort.by("name").ascending()
         );
 
-        // 2. Llamar al repositorio (con filtro de categoría)
         Page<DishEntity> entityPage = dishRepository.findByRestaurantIdAndCategoryIdAndActive(
                 restaurantId,
                 categoryId,
@@ -69,12 +65,10 @@ public class DishJpaAdapter implements IDishPersistencePort {
                 pageable
         );
 
-        // 3. Traducir la respuesta
         return translatePageToPaginationResponse(entityPage);
     }
 
     /**
-     * Método helper privado para no repetir código.
      * Traduce un Page<Entity> de Spring a un PaginationResponse<Model> de Dominio.
      */
     private PaginationResponse<DishModel> translatePageToPaginationResponse(Page<DishEntity> entityPage) {

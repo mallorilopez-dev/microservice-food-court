@@ -6,7 +6,10 @@ import co.com.pragma.application.handler.IOrderHandler;
 import co.com.pragma.application.mapper.IOrderRequestMapper;
 import co.com.pragma.application.mapper.IOrderResponseMapper;
 import co.com.pragma.domain.api.ICreateOrderServicePort;
+import co.com.pragma.domain.api.IListOrdersServicePort;
 import co.com.pragma.domain.model.OrderModel;
+import co.com.pragma.domain.model.pagination.PaginationRequest;
+import co.com.pragma.domain.model.pagination.PaginationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +22,7 @@ public class OrderHandler implements IOrderHandler {
     private final ICreateOrderServicePort createOrderServicePort;
     private final IOrderRequestMapper orderRequestMapper;
     private final IOrderResponseMapper orderResponseMapper;
+    private final IListOrdersServicePort listOrdersServicePort;
 
     @Override
     public OrderResponseDto createOrder(OrderRequestDto orderRequestDto) {
@@ -29,6 +33,18 @@ public class OrderHandler implements IOrderHandler {
         OrderModel savedOrder = createOrderServicePort.saveOrder(orderModel);
 
         return orderResponseMapper.toResponse(savedOrder);
+    }
+
+    @Override
+    public PaginationResponse<OrderResponseDto> listOrdersByStatus(String status, PaginationRequest request) {
+        Long employeeIdFromToken = getUserIdFromToken();
+        PaginationResponse<OrderModel> modelPage = listOrdersServicePort.listOrdersByStatus(
+                status,
+                request,
+                employeeIdFromToken
+        );
+
+        return modelPage.map(orderResponseMapper::toResponse);
     }
 
     private Long getUserIdFromToken() {

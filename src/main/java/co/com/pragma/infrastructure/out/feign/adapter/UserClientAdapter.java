@@ -28,4 +28,20 @@ public class UserClientAdapter implements IUserClientPort {
             return null;
         }
     }
+
+    @Override
+    public Long getUserRestaurantId(Long userId) {
+        try {
+            UserResponseDto response = userFeignClient.getUserById(userId);
+            log.info("RestaruantId obtenido para userId {}: {}", userId, response.getRestaurantId());
+            return response.getRestaurantId();
+
+        } catch (FeignException.NotFound e) {
+            log.warn("Usuario no encontrado en microservice-users con ID: {}", userId, e);
+            return null;
+        } catch (Exception e) {
+            log.error("Error al comunicarse con microservice-users al consultar userId: {}", userId, e);
+            return null;
+        }
+    }
 }

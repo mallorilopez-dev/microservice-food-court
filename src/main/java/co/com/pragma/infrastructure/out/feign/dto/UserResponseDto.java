@@ -15,5 +15,6 @@ public class UserResponseDto {
     private String email;
     private String role;
     private Long idRol;
+    private Long restaurantId;
 }
 

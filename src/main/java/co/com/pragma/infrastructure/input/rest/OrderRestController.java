@@ -3,6 +3,7 @@ package co.com.pragma.infrastructure.input.rest;
 import co.com.pragma.application.dto.request.OrderRequestDto;
 import co.com.pragma.application.dto.response.OrderResponseDto;
 import co.com.pragma.application.handler.IOrderHandler;
+import co.com.pragma.domain.model.pagination.PaginationRequest;
 import co.com.pragma.domain.model.pagination.PaginationResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -10,13 +11,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.Map;
@@ -61,5 +60,47 @@ public class OrderRestController {
 
         OrderResponseDto orderResponse = orderHandler.createOrder(orderRequestDto);
         return new ResponseEntity<>(orderResponse, HttpStatus.CREATED);
+    }
+
+
+    @Operation(summary = "Listar pedidos filtrados por estado")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pedidos listados exitosamente",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = PaginationResponse.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Parámetro 'status' faltante o inválido",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado (token no válido o no proporcionado)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (el usuario no tiene el rol 'EMPLEADO')",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "409", description = "Conflicto de negocio (ej. El empleado no está asignado a un restaurante)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            )
+    })
+    @GetMapping("/orders/list")
+    @PreAuthorize("hasRole('EMPLEADO')")
+    public ResponseEntity<PaginationResponse<OrderResponseDto>> listOrdersByStatus(
+            @RequestParam(name = "status") String status,
+            Pageable pageable) {
+
+        PaginationRequest paginationRequest = new PaginationRequest();
+        paginationRequest.setPageNumber(pageable.getPageNumber());
+        paginationRequest.setPageSize(pageable.getPageSize());
+
+        PaginationResponse<OrderResponseDto> response = orderHandler.listOrdersByStatus(
+                status,
+                paginationRequest
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

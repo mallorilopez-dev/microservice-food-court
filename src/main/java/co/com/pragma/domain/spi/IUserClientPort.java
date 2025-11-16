@@ -2,7 +2,8 @@ package co.com.pragma.domain.spi;
 
 public interface IUserClientPort {
 
-    //Obtiene el rol de un usuario desde el microservicio de usuarios.
+    //Obtiene informacion de un usuario desde el microservicio de usuarios.
 
     String getUserRoleById(Long userId);
+    Long getUserRestaurantId(Long userId);
 }

@@ -32,6 +32,7 @@ public class BeanConfiguration {
     private final IUserFeignClient iUserFeignClient;
     private final IOrderPersistencePort iOrderPersistencePort;
 
+
     @Bean
     public IRestaurantServicePort restaurantServicePort() {
         return new CreateRestaurantUseCase(restaurantPersistencePort(), userClientPort(iUserFeignClient), restaurantValidator());
@@ -109,6 +110,11 @@ public class BeanConfiguration {
                 restaurantPersistencePort(),
                 dishPersistencePort()
         );
+    }
+
+    @Bean
+    public IListOrdersServicePort iListOrdersServicePort() {
+        return new ListOrdersUseCase(iOrderPersistencePort, userClientPort(iUserFeignClient) );
     }
 
 

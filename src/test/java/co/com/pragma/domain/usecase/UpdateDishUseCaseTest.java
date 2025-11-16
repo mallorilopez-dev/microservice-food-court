@@ -109,7 +109,7 @@ public class UpdateDishUseCaseTest {
             updateDishUseCase.updateDish(nonExistentDishId, updateData, ownerId);
         });
 
-        assertEquals("El plato que desea modificar no existe", ex.getMessage());
+        assertEquals("El plato que quiere modificar no existe", ex.getMessage());
         verify(updateDishValidator, times(1)).validate(updateData);
         verify(dishPersistencePort, times(1)).getDishById(nonExistentDishId);
         verify(restaurantPersistencePort, never()).getRestaurantById(anyLong());

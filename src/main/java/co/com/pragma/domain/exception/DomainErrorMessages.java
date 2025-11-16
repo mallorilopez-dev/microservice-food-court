@@ -11,8 +11,10 @@ public enum DomainErrorMessages {
     RESTAURANT_NOT_FOUND("DE002", "El restaurante asociado no existe."),
     DISH_NOT_FOUND("DE003", "El plato con ID %s no existe."), // %s es un placeholder
     DISH_NOT_ACTIVE("DE004", "El plato '%s' no está disponible."),
-    DISH_DOES_NOT_BELONG_TO_RESTAURANT("DE005", "El plato \"id:%s - %s\" no pertenece a este restaurante.");
-
+    DISH_DOES_NOT_BELONG_TO_RESTAURANT("DE005", "El plato \"id:%s - %s\" no pertenece a este restaurante."),
+    EMPLOYEE_NOT_ASSIGNED("DE021", "El empleado no está asignado a ningún restaurante."),
+    INVALID_STATUS("DE022", "El estado '%s' no es válido."),
+    STATUS_IS_REQUIRED("DE023", "El estado es necesario para filtrar la lista.");
 
     private final String code;
     private final String message;
