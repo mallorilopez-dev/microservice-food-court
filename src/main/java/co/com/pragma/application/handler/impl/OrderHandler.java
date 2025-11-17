@@ -5,10 +5,7 @@ import co.com.pragma.application.dto.response.OrderResponseDto;
 import co.com.pragma.application.handler.IOrderHandler;
 import co.com.pragma.application.mapper.IOrderRequestMapper;
 import co.com.pragma.application.mapper.IOrderResponseMapper;
-import co.com.pragma.domain.api.IAssignOrderServicePort;
-import co.com.pragma.domain.api.ICreateOrderServicePort;
-import co.com.pragma.domain.api.IListOrdersServicePort;
-import co.com.pragma.domain.api.IOrderReadyServicePort;
+import co.com.pragma.domain.api.*;
 import co.com.pragma.domain.model.OrderModel;
 import co.com.pragma.domain.model.pagination.PaginationRequest;
 import co.com.pragma.domain.model.pagination.PaginationResponse;
@@ -27,6 +24,7 @@ public class OrderHandler implements IOrderHandler {
     private final IListOrdersServicePort listOrdersServicePort;
     private final IAssignOrderServicePort assignOrderServicePort;
     private final IOrderReadyServicePort orderReadyServicePort;
+    private final IOrderDeliverServicePort orderDeliverServicePort;
 
     @Override
     public OrderResponseDto createOrder(OrderRequestDto orderRequestDto) {
@@ -63,6 +61,12 @@ public class OrderHandler implements IOrderHandler {
     public OrderResponseDto setOrderReady(Long orderId) {
         OrderModel updatedOrder = orderReadyServicePort.setOrderReady(orderId);
         return orderResponseMapper.toResponse(updatedOrder);
+    }
+
+    @Override
+    public OrderResponseDto deliverOrder(Long orderId, String pinSeguridad) {
+        OrderModel deliveredOrder = orderDeliverServicePort.deliverOrder(orderId, pinSeguridad);
+        return orderResponseMapper.toResponse(deliveredOrder);
     }
 
     private Long getUserIdFromToken() {

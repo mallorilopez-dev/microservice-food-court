@@ -1,5 +1,6 @@
 package co.com.pragma.infrastructure.input.rest;
 
+import co.com.pragma.application.dto.request.OrderDeliverRequestDto;
 import co.com.pragma.application.dto.request.OrderRequestDto;
 import co.com.pragma.application.dto.response.OrderResponseDto;
 import co.com.pragma.application.handler.IOrderHandler;
@@ -155,6 +156,39 @@ public ResponseEntity<OrderResponseDto> assignOrderToEmployee(
     @PreAuthorize("hasRole('EMPLEADO')")
     public ResponseEntity<OrderResponseDto> setOrderReady(@PathVariable Long orderId) {
         OrderResponseDto response = orderHandler.setOrderReady(orderId);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "Marcar pedido como entregado",
+            description = "Actualiza el estado del pedido a 'ENTREGADO', validando PIN de seguridad.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pedido marcado como entregado exitosamente",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = OrderResponseDto.class))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (no es EMPLEADO)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "404", description = "Pedido no encontrado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "409", description = "Conflicto de negocio (Ej: El pedido no estaba 'LISTO' para marcarlo como entregado.)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            )
+    })
+    @PatchMapping("order/{orderId}/deliver")
+    @PreAuthorize("hasRole('EMPLEADO')")
+    public ResponseEntity<OrderResponseDto> setOrderDeliver(
+            @PathVariable Long orderId,
+            @Valid @RequestBody OrderDeliverRequestDto orderDeliverRequestDto) {
+        OrderResponseDto response = orderHandler.deliverOrder(orderId, orderDeliverRequestDto.getPinSeguridad());
         return ResponseEntity.ok(response);
     }
 

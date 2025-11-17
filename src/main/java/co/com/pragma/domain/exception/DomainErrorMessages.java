@@ -19,7 +19,9 @@ public enum DomainErrorMessages {
     EMPLOYEE_NOT_FROM_THIS_RESTAURANT("DE025", "El empleado no pertenece al restaurante de este pedido."),
     ORDER_NOT_IN_PENDING_STATE("DE026", "El pedido no puede ser asignado, ya no está en estado PENDIENTE."),
     ORDER_NOT_IN_PREPARATION("DE027", "El pedido debe estar en estado 'EN_PREPARACION' para poder marcarlo como listo."),
-    CLIENT_HAS_NO_PHONE("DE028", "El cliente no tiene un número de celular registrado para notificarle.");
+    CLIENT_HAS_NO_PHONE("DE028", "El cliente no tiene un número de celular registrado para notificarle."),
+    ORDER_NOT_READY_FOR_DELIVERY("DE029", "El pedido no está en estado LISTO y no puede ser entregado."),
+    INVALID_SECURITY_PIN("DE030", "El PIN de seguridad proporcionado es incorrecto.");
 
 
     private final String code;

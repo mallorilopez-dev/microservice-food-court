@@ -138,4 +138,9 @@ public class BeanConfiguration {
         );
     }
 
+    @Bean
+    public IOrderDeliverServicePort iOrderDeliverServicePort() {
+        return new OrderDeliverUseCase(iOrderPersistencePort);
+    }
+
 }

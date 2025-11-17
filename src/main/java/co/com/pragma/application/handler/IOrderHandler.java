@@ -10,4 +10,5 @@ public interface IOrderHandler {
     PaginationResponse<OrderResponseDto> listOrdersByStatus( String status, PaginationRequest request);
     OrderResponseDto assignOrder(Long orderId);
     OrderResponseDto setOrderReady(Long orderId);
+    OrderResponseDto deliverOrder(Long orderId, String pinSeguridad);
 }
