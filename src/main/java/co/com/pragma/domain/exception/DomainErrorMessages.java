@@ -17,7 +17,10 @@ public enum DomainErrorMessages {
     STATUS_IS_REQUIRED("DE023", "El estado es necesario para filtrar la lista."),
     ORDER_NOT_FOUND("DE024", "El pedido con ID %s no existe."),
     EMPLOYEE_NOT_FROM_THIS_RESTAURANT("DE025", "El empleado no pertenece al restaurante de este pedido."),
-    ORDER_NOT_IN_PENDING_STATE("DE026", "El pedido no puede ser asignado, ya no está en estado PENDIENTE.");
+    ORDER_NOT_IN_PENDING_STATE("DE026", "El pedido no puede ser asignado, ya no está en estado PENDIENTE."),
+    ORDER_NOT_IN_PREPARATION("DE027", "El pedido debe estar en estado 'EN_PREPARACION' para poder marcarlo como listo."),
+    CLIENT_HAS_NO_PHONE("DE028", "El cliente no tiene un número de celular registrado para notificarle.");
+
 
     private final String code;
     private final String message;

@@ -8,6 +8,7 @@ import co.com.pragma.application.mapper.IOrderResponseMapper;
 import co.com.pragma.domain.api.IAssignOrderServicePort;
 import co.com.pragma.domain.api.ICreateOrderServicePort;
 import co.com.pragma.domain.api.IListOrdersServicePort;
+import co.com.pragma.domain.api.IOrderReadyServicePort;
 import co.com.pragma.domain.model.OrderModel;
 import co.com.pragma.domain.model.pagination.PaginationRequest;
 import co.com.pragma.domain.model.pagination.PaginationResponse;
@@ -25,6 +26,7 @@ public class OrderHandler implements IOrderHandler {
     private final IOrderResponseMapper orderResponseMapper;
     private final IListOrdersServicePort listOrdersServicePort;
     private final IAssignOrderServicePort assignOrderServicePort;
+    private final IOrderReadyServicePort orderReadyServicePort;
 
     @Override
     public OrderResponseDto createOrder(OrderRequestDto orderRequestDto) {
@@ -54,6 +56,12 @@ public class OrderHandler implements IOrderHandler {
         Long employeeIdFromToken = getUserIdFromToken();
         OrderModel updatedOrder = assignOrderServicePort.assignOrder(orderId, employeeIdFromToken);
 
+        return orderResponseMapper.toResponse(updatedOrder);
+    }
+
+    @Override
+    public OrderResponseDto setOrderReady(Long orderId) {
+        OrderModel updatedOrder = orderReadyServicePort.setOrderReady(orderId);
         return orderResponseMapper.toResponse(updatedOrder);
     }
 

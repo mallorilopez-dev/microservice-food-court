@@ -6,7 +6,9 @@ import co.com.pragma.domain.usecase.*;
 import co.com.pragma.domain.validation.CreateDishValidator;
 import co.com.pragma.domain.validation.RestaurantValidator;
 import co.com.pragma.domain.validation.UpdateDishValidator;
+import co.com.pragma.infrastructure.out.feign.adapter.MessagingClientAdapter;
 import co.com.pragma.infrastructure.out.feign.adapter.UserClientAdapter;
+import co.com.pragma.infrastructure.out.feign.client.IMessagingFeignClient;
 import co.com.pragma.infrastructure.out.feign.client.IUserFeignClient;
 import co.com.pragma.infrastructure.out.jpa.adapter.RestaurantJpaAdapter;
 import co.com.pragma.infrastructure.out.jpa.adapter.DishJpaAdapter;
@@ -31,6 +33,7 @@ public class BeanConfiguration {
     private final ICategoryRepository categoryRepository;
     private final IUserFeignClient iUserFeignClient;
     private final IOrderPersistencePort iOrderPersistencePort;
+    private final IMessagingFeignClient iMessagingFeignClient;
 
 
     @Bean
@@ -122,5 +125,17 @@ public class BeanConfiguration {
         return new AssignOrderUseCase(iOrderPersistencePort, userClientPort(iUserFeignClient));
     }
 
+    @Bean
+    public IMessagingClientPort messagingClientPort(IMessagingFeignClient messagingFeignClient) {
+        return new MessagingClientAdapter(messagingFeignClient);
+    }
+    @Bean
+    public IOrderReadyServicePort orderReadyServicePort() {
+        return new OrderReadyUseCase(
+                iOrderPersistencePort,
+                userClientPort(iUserFeignClient),
+                messagingClientPort(iMessagingFeignClient)
+        );
+    }
 
 }

@@ -34,11 +34,6 @@ public class OrderEntity {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    // --- LA RELACIÓN (Tus notas de "onetomany") ---
-    // Esta es la forma en que JPA maneja tu tabla "PEDIDOS_PLATOS"
-    // 'mappedBy = "order"': Le dice a JPA que la entidad 'OrderItemEntity' es dueña de la relación.
-    // 'cascade = CascadeType.ALL': Si guardo un Pedido, guarda los Items. Si borro un Pedido, borra los Items.
-    // 'orphanRemoval = true': Si quito un Item de esta lista, bórralo de la BD.
     @OneToMany(
             mappedBy = "order",
             cascade = CascadeType.ALL,
@@ -46,4 +41,7 @@ public class OrderEntity {
             fetch = FetchType.LAZY
     )
     private List<OrderItemEntity> items = new ArrayList<>();
+
+    @Column(name = "security_pin")
+    private String securityPin;
 }

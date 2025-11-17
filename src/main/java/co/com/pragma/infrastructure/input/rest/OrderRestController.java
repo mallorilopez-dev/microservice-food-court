@@ -126,4 +126,37 @@ public ResponseEntity<OrderResponseDto> assignOrderToEmployee(
 
     return ResponseEntity.ok(response);
 }
+
+    @Operation(summary = "Marcar pedido como listo y notificar al cliente",
+            description = "Actualiza el estado del pedido a 'LISTO', genera un PIN de seguridad único y envía un SMS al número registrado del cliente con dicho PIN.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pedido marcado como listo y notificación enviada",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = OrderResponseDto.class))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (no es EMPLEADO)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "404", description = "Pedido no encontrado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "409", description = "Conflicto de negocio (Ej: El pedido no estaba 'EN_PREPARACION' o el cliente no tiene celular registrado)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            )
+    })
+    @PatchMapping("order/{orderId}/ready")
+    @PreAuthorize("hasRole('EMPLEADO')")
+    public ResponseEntity<OrderResponseDto> setOrderReady(@PathVariable Long orderId) {
+        OrderResponseDto response = orderHandler.setOrderReady(orderId);
+        return ResponseEntity.ok(response);
+    }
+
+
 }

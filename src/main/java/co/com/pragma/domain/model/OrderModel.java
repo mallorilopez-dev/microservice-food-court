@@ -11,11 +11,12 @@ public class OrderModel {
     private LocalDateTime date;
     private OrderStatus status;
     private List<OrderItemModel> items;
+    private String securityPin;
 
     public OrderModel() {
     }
 
-    public OrderModel(Long id, Long customerId, Long restaurantId, Long chefId, LocalDateTime date, OrderStatus status, List<OrderItemModel> items) {
+    public OrderModel(Long id, Long customerId, Long restaurantId, Long chefId, LocalDateTime date, OrderStatus status, List<OrderItemModel> items, String securityPin) {
         this.id = id;
         this.customerId = customerId;
         this.restaurantId = restaurantId;
@@ -23,6 +24,7 @@ public class OrderModel {
         this.date = date;
         this.status = status;
         this.items = items;
+        this.securityPin = securityPin;
     }
 
     public Long getId() {
@@ -80,5 +82,9 @@ public class OrderModel {
     public void setItems(List<OrderItemModel> items) {
         this.items = items;
     }
+
+    public String getSecurityPin() {return securityPin;}
+
+    public void setSecurityPin(String securityPin) {this.securityPin = securityPin;}
 }
 

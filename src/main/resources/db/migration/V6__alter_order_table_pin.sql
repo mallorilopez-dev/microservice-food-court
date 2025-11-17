@@ -1,0 +1,1 @@
+ALTER TABLE order_table ADD COLUMN security_pin VARCHAR(10);

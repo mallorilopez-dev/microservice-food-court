@@ -7,6 +7,8 @@ import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import static co.com.pragma.infrastructure.out.feign.util.FeignLogConstants.*;
+
 @Slf4j
 @RequiredArgsConstructor
 public class UserClientAdapter implements IUserClientPort {
@@ -17,14 +19,14 @@ public class UserClientAdapter implements IUserClientPort {
     public String getUserRoleById(Long userId) {
         try {
             UserResponseDto response = userFeignClient.getUserById(userId);
-            log.info("Rol obtenido para userId {}: {}", userId, response.getRole());
+            log.info(ROLE_OBTAINED, userId, response.getRole());
             return response.getRole();
 
         } catch (FeignException.NotFound e) {
-            log.warn("Usuario no encontrado en microservice-users con ID: {}", userId, e);
+            log.warn(USER_NOT_FOUND, userId, e);
             return null;
         } catch (Exception e) {
-            log.error("Error al comunicarse con microservice-users al consultar userId: {}", userId, e);
+            log.error(USER_COMMUNICATION_ERROR, userId, e);
             return null;
         }
     }
@@ -33,14 +35,30 @@ public class UserClientAdapter implements IUserClientPort {
     public Long getUserRestaurantId(Long userId) {
         try {
             UserResponseDto response = userFeignClient.getUserById(userId);
-            log.info("RestaruantId obtenido para userId {}: {}", userId, response.getRestaurantId());
+            log.info(RESTAURANT_ID_OBTAINED, userId, response.getRestaurantId());
             return response.getRestaurantId();
 
         } catch (FeignException.NotFound e) {
-            log.warn("Usuario no encontrado en microservice-users con ID: {}", userId, e);
+            log.warn(USER_NOT_FOUND, userId, e);
             return null;
         } catch (Exception e) {
-            log.error("Error al comunicarse con microservice-users al consultar userId: {}", userId, e);
+            log.error(USER_COMMUNICATION_ERROR, userId, e);
+            return null;
+        }
+    }
+
+    @Override
+    public UserResponseDto getUserById(Long userId) {
+        try {
+            UserResponseDto response = userFeignClient.getUserById(userId);
+            log.info(USER_OBTAINED, userId, response);
+            return response;
+
+        } catch (FeignException.NotFound e) {
+            log.warn(USER_NOT_FOUND, userId, e);
+            return null;
+        } catch (Exception e) {
+            log.error(USER_COMMUNICATION_ERROR, userId, e);
             return null;
         }
     }
