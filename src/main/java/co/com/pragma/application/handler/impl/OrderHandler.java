@@ -25,6 +25,7 @@ public class OrderHandler implements IOrderHandler {
     private final IAssignOrderServicePort assignOrderServicePort;
     private final IOrderReadyServicePort orderReadyServicePort;
     private final IOrderDeliverServicePort orderDeliverServicePort;
+    private final IOrderCancelServicePort orderCancelServicePort;
 
     @Override
     public OrderResponseDto createOrder(OrderRequestDto orderRequestDto) {
@@ -66,6 +67,13 @@ public class OrderHandler implements IOrderHandler {
     @Override
     public OrderResponseDto deliverOrder(Long orderId, String pinSeguridad) {
         OrderModel deliveredOrder = orderDeliverServicePort.deliverOrder(orderId, pinSeguridad);
+        return orderResponseMapper.toResponse(deliveredOrder);
+    }
+
+    @Override
+    public OrderResponseDto cancelOrder(Long orderId) {
+        Long customerIdFromToken = getUserIdFromToken();
+        OrderModel deliveredOrder = orderCancelServicePort.cancelOrder(orderId, customerIdFromToken);
         return orderResponseMapper.toResponse(deliveredOrder);
     }
 

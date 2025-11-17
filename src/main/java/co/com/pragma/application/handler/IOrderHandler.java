@@ -11,4 +11,5 @@ public interface IOrderHandler {
     OrderResponseDto assignOrder(Long orderId);
     OrderResponseDto setOrderReady(Long orderId);
     OrderResponseDto deliverOrder(Long orderId, String pinSeguridad);
+    OrderResponseDto cancelOrder(Long orderId);
 }

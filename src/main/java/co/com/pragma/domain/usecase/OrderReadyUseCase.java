@@ -5,11 +5,11 @@ import co.com.pragma.domain.exception.DomainErrorMessages;
 import co.com.pragma.domain.exception.DomainException;
 import co.com.pragma.domain.model.OrderModel;
 import co.com.pragma.domain.model.OrderStatus;
+import co.com.pragma.domain.model.UserSummaryModel;
 import co.com.pragma.domain.spi.IMessagingClientPort;
 import co.com.pragma.domain.spi.IOrderPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
 import co.com.pragma.domain.util.DomainConstants;
-import co.com.pragma.infrastructure.out.feign.dto.UserResponseDto;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -31,7 +31,7 @@ public class OrderReadyUseCase implements IOrderReadyServicePort {
             throw new DomainException(DomainErrorMessages.ORDER_NOT_IN_PREPARATION);
         }
 
-        UserResponseDto user = userClientPort.getUserById(order.getCustomerId());
+        UserSummaryModel user = userClientPort.getUserById(order.getCustomerId());
 
         if (user == null || user.getPhone() == null || user.getPhone().isEmpty()) {
             throw new DomainException(DomainErrorMessages.CLIENT_HAS_NO_PHONE);

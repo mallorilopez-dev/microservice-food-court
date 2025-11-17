@@ -143,4 +143,13 @@ public class BeanConfiguration {
         return new OrderDeliverUseCase(iOrderPersistencePort);
     }
 
+    @Bean
+    public IOrderCancelServicePort orderCancelServicePort() {
+        return new OrderCancelUseCase(
+                iOrderPersistencePort,
+                userClientPort(iUserFeignClient),
+                messagingClientPort(iMessagingFeignClient)
+        );
+    }
+
 }

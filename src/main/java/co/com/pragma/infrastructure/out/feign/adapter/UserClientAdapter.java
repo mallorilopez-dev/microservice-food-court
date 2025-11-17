@@ -1,5 +1,6 @@
 package co.com.pragma.infrastructure.out.feign.adapter;
 
+import co.com.pragma.domain.model.UserSummaryModel;
 import co.com.pragma.domain.spi.IUserClientPort;
 import co.com.pragma.infrastructure.out.feign.client.IUserFeignClient;
 import co.com.pragma.infrastructure.out.feign.dto.UserResponseDto;
@@ -48,11 +49,18 @@ public class UserClientAdapter implements IUserClientPort {
     }
 
     @Override
-    public UserResponseDto getUserById(Long userId) {
+    public UserSummaryModel getUserById(Long userId) {
         try {
             UserResponseDto response = userFeignClient.getUserById(userId);
-            log.info(USER_OBTAINED, userId, response);
-            return response;
+            UserSummaryModel model = new UserSummaryModel();
+            model.setId(response.getId());
+            model.setPhone(response.getPhone());
+            model.setRole(response.getRole());
+            model.setRestaurantId(response.getRestaurantId());
+
+            log.info(USER_OBTAINED, userId, model);
+
+            return model;
 
         } catch (FeignException.NotFound e) {
             log.warn(USER_NOT_FOUND, userId, e);

@@ -4,10 +4,10 @@ import co.com.pragma.domain.exception.DomainErrorMessages;
 import co.com.pragma.domain.exception.DomainException;
 import co.com.pragma.domain.model.OrderModel;
 import co.com.pragma.domain.model.OrderStatus;
+import co.com.pragma.domain.model.UserSummaryModel;
 import co.com.pragma.domain.spi.IMessagingClientPort;
 import co.com.pragma.domain.spi.IOrderPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
-import co.com.pragma.infrastructure.out.feign.dto.UserResponseDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,12 +51,12 @@ class OrderReadyUseCaseTest {
         order.setStatus(OrderStatus.EN_PREPARACION);
         order.setRestaurantId(5L);
 
-        UserResponseDto userResponse = new UserResponseDto();
-        userResponse.setId(customerId);
-        userResponse.setPhone(clientPhone);
+        UserSummaryModel user = new UserSummaryModel();
+        user.setId(customerId);
+        user.setPhone(clientPhone);
 
         when(orderPersistencePort.getOrderById(orderId)).thenReturn(order);
-        when(userClientPort.getUserById(customerId)).thenReturn(userResponse);
+        when(userClientPort.getUserById(customerId)).thenReturn(user);
         when(orderPersistencePort.saveOrder(any(OrderModel.class))).thenAnswer(i -> i.getArgument(0));
 
         OrderModel result = orderReadyUseCase.setOrderReady(orderId);
@@ -123,12 +123,12 @@ class OrderReadyUseCaseTest {
         order.setCustomerId(customerId);
         order.setStatus(OrderStatus.EN_PREPARACION);
 
-        UserResponseDto userResponse = new UserResponseDto();
-        userResponse.setId(customerId);
-        userResponse.setPhone(null);
+        UserSummaryModel userNoPhone = new UserSummaryModel();
+        userNoPhone.setId(customerId);
+        userNoPhone.setPhone(null);
 
         when(orderPersistencePort.getOrderById(orderId)).thenReturn(order);
-        when(userClientPort.getUserById(customerId)).thenReturn(userResponse);
+        when(userClientPort.getUserById(customerId)).thenReturn(userNoPhone);
 
         DomainException ex = assertThrows(DomainException.class, () -> {
             orderReadyUseCase.setOrderReady(orderId);

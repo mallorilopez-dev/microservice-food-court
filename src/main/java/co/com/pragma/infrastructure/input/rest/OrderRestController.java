@@ -192,5 +192,35 @@ public ResponseEntity<OrderResponseDto> assignOrderToEmployee(
         return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "Marcar pedido como cancelado, siempre y cuando el pedido este en estado pendiente.",
+            description = "Actualiza el estado del pedido a 'CANCELADO'.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pedido marcado como cancelado exitosamente",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = OrderResponseDto.class))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (no es CLIENTE)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "404", description = "Pedido no encontrado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "409", description = "Conflicto de negocio (Ej: El pedido no esta es estado 'PENDIENTE' para marcarlo como cancelado.)",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class))
+            )
+    })
+    @PatchMapping("order/{orderId}/cancel")
+    @PreAuthorize("hasRole('CLIENTE')")
+    public ResponseEntity<OrderResponseDto> setOrderCancel(@PathVariable Long orderId) {
+        OrderResponseDto response = orderHandler.cancelOrder(orderId);
+        return ResponseEntity.ok(response);
+    }
 
 }

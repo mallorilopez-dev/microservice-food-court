@@ -17,11 +17,13 @@ public enum DomainErrorMessages {
     STATUS_IS_REQUIRED("DE023", "El estado es necesario para filtrar la lista."),
     ORDER_NOT_FOUND("DE024", "El pedido con ID %s no existe."),
     EMPLOYEE_NOT_FROM_THIS_RESTAURANT("DE025", "El empleado no pertenece al restaurante de este pedido."),
-    ORDER_NOT_IN_PENDING_STATE("DE026", "El pedido no puede ser asignado, ya no está en estado PENDIENTE."),
+    ORDER_NOT_IN_PENDING_STATE("DE026", "El pedido no puede ser asignado, ya que no está en estado PENDIENTE."),
     ORDER_NOT_IN_PREPARATION("DE027", "El pedido debe estar en estado 'EN_PREPARACION' para poder marcarlo como listo."),
     CLIENT_HAS_NO_PHONE("DE028", "El cliente no tiene un número de celular registrado para notificarle."),
     ORDER_NOT_READY_FOR_DELIVERY("DE029", "El pedido no está en estado LISTO y no puede ser entregado."),
-    INVALID_SECURITY_PIN("DE030", "El PIN de seguridad proporcionado es incorrecto.");
+    INVALID_SECURITY_PIN("DE030", "El PIN de seguridad proporcionado es incorrecto."),
+    ORDER_NOT_IN_PENDING_TO_CANCEL("DE031", "El pedido no puede ser cancelado, ya que no está en estado PENDIENTE."),
+    ORDER_NOT_OWNED_BY_CUSTOMER("DE032", "El pedido no pertenece al cliente autenticado.");
 
 
     private final String code;
