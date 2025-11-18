@@ -112,11 +112,12 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public ICreateOrderServicePort createOrderServicePort() {
+    public ICreateOrderServicePort createOrderServicePort(TraceabilityRecorder recorder) {
         return new CreateOrderUseCase(
                 iOrderPersistencePort,
                 restaurantPersistencePort(),
-                dishPersistencePort()
+                dishPersistencePort(),
+                recorder
         );
     }
 

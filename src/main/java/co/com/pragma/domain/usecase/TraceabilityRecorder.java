@@ -22,7 +22,6 @@ public class TraceabilityRecorder {
      * @param employeeId El ID del empleado que hizo la acción (puede ser null si fue el cliente).
      */
     public void recordTrace(OrderModel order, String previousStatus, Long employeeId) {
-
         UserSummaryModel customer = userClientPort.getUserById(order.getCustomerId());
 
         UserSummaryModel employee = null;

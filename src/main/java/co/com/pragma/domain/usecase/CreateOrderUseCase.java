@@ -16,11 +16,13 @@ public class CreateOrderUseCase implements ICreateOrderServicePort {
     private final IOrderPersistencePort iOrderPersistencePort;
     private final IRestaurantPersistencePort iRestaurantPersistencePort;
     private final IDishPersistencePort iDishPersistencePort;
+    private final TraceabilityRecorder traceabilityRecorder;
 
-    public CreateOrderUseCase(IOrderPersistencePort iOrderPersistencePort, IRestaurantPersistencePort iRestaurantPersistencePort, IDishPersistencePort iDishPersistencePort) {
+    public CreateOrderUseCase(IOrderPersistencePort iOrderPersistencePort, IRestaurantPersistencePort iRestaurantPersistencePort, IDishPersistencePort iDishPersistencePort, TraceabilityRecorder traceabilityRecorder) {
         this.iOrderPersistencePort = iOrderPersistencePort;
         this.iRestaurantPersistencePort = iRestaurantPersistencePort;
         this.iDishPersistencePort = iDishPersistencePort;
+        this.traceabilityRecorder = traceabilityRecorder;
     }
 
     @Override
@@ -55,6 +57,10 @@ public class CreateOrderUseCase implements ICreateOrderServicePort {
         orderModel.setStatus(OrderStatus.PENDIENTE);
         orderModel.setDate(LocalDateTime.now());
 
-        return iOrderPersistencePort.saveOrder(orderModel);
+        OrderModel savedOrder = iOrderPersistencePort.saveOrder(orderModel);
+
+        traceabilityRecorder.recordTrace(savedOrder, null, null);
+
+        return savedOrder;
     }
 }
