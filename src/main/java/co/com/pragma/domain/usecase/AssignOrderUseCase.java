@@ -7,13 +7,20 @@ import co.com.pragma.domain.model.OrderModel;
 import co.com.pragma.domain.model.OrderStatus;
 import co.com.pragma.domain.spi.IOrderPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
+
+
 public class AssignOrderUseCase implements IAssignOrderServicePort {
 
     private final IOrderPersistencePort orderPersistencePort;
     private final IUserClientPort employeeClientPort;
+    private final TraceabilityRecorder traceabilityRecorder;
+
+    public AssignOrderUseCase(IOrderPersistencePort orderPersistencePort, IUserClientPort employeeClientPort, TraceabilityRecorder traceabilityRecorder) {
+        this.orderPersistencePort = orderPersistencePort;
+        this.employeeClientPort = employeeClientPort;
+        this.traceabilityRecorder = traceabilityRecorder;
+    }
 
     @Override
     public OrderModel assignOrder(Long orderId, Long employeeId) {
@@ -36,9 +43,15 @@ public class AssignOrderUseCase implements IAssignOrderServicePort {
             throw new DomainException(DomainErrorMessages.ORDER_NOT_IN_PENDING_STATE);
         }
 
+        String previousStatus = order.getStatus().toString();
+
         order.setChefId(employeeId);
         order.setStatus(OrderStatus.EN_PREPARACION);
 
-        return orderPersistencePort.saveOrder(order);
+        OrderModel savedOrder = orderPersistencePort.saveOrder(order);
+
+        traceabilityRecorder.recordTrace(savedOrder, previousStatus, employeeId);
+
+        return savedOrder;
     }
 }

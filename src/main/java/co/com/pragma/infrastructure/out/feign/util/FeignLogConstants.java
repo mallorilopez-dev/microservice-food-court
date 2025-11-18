@@ -17,4 +17,5 @@ public final class FeignLogConstants {
     public static final String SMS_SENDING = "Enviando solicitud de SMS al número: {}";
     public static final String SMS_ERROR = "Error al enviar SMS al número {}: {}";
 
+    public static final String TRACEABILITY_ERROR = "Error al enviar datos al microservicio de trazabilidad: {}";
 }

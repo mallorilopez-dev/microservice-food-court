@@ -9,9 +9,11 @@ import co.com.pragma.domain.spi.IOrderPersistencePort;
 
 public class OrderDeliverUseCase implements IOrderDeliverServicePort {
     private final IOrderPersistencePort orderPersistencePort;
+    private final TraceabilityRecorder traceabilityRecorder;
 
-    public OrderDeliverUseCase(IOrderPersistencePort orderPersistencePort) {
+    public OrderDeliverUseCase(IOrderPersistencePort orderPersistencePort, TraceabilityRecorder traceabilityRecorder) {
         this.orderPersistencePort = orderPersistencePort;
+        this.traceabilityRecorder = traceabilityRecorder;
     }
 
     @Override
@@ -30,8 +32,13 @@ public class OrderDeliverUseCase implements IOrderDeliverServicePort {
             throw new DomainException(DomainErrorMessages.INVALID_SECURITY_PIN);
         }
 
+        String previousStatus = order.getStatus().toString();
         order.setStatus(OrderStatus.ENTREGADO);
 
-        return orderPersistencePort.saveOrder(order);
+        OrderModel savedOrder = orderPersistencePort.saveOrder(order);
+
+        traceabilityRecorder.recordTrace(savedOrder, previousStatus, order.getChefId());
+
+        return savedOrder;
     }
 }

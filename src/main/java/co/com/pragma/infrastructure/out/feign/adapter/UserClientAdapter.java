@@ -57,6 +57,7 @@ public class UserClientAdapter implements IUserClientPort {
             model.setPhone(response.getPhone());
             model.setRole(response.getRole());
             model.setRestaurantId(response.getRestaurantId());
+            model.setEmail(response.getEmail());
 
             log.info(USER_OBTAINED, userId, model);
 

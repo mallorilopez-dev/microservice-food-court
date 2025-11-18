@@ -6,15 +6,17 @@ public class UserSummaryModel {
     private String phone;
     private String role;
     private Long restaurantId;
+    private String email;
 
     public UserSummaryModel() {
     }
 
-    public UserSummaryModel(Long id, String phoneNumber, String role, Long restaurantId) {
+    public UserSummaryModel(Long id, String phoneNumber, String role, Long restaurantId, String email) {
         this.id = id;
         this.phone = phoneNumber;
         this.role = role;
         this.restaurantId = restaurantId;
+        this.email = email;
     }
 
     public Long getId() {return id;}
@@ -33,4 +35,7 @@ public class UserSummaryModel {
 
     public void setRestaurantId(Long restaurantId) {this.restaurantId = restaurantId;}
 
+    public String getEmail() {return email;}
+
+    public void setEmail(String email) {this.email = email;}
 }

@@ -16,11 +16,13 @@ public class OrderCancelUseCase implements IOrderCancelServicePort {
     private final IOrderPersistencePort orderPersistencePort;
     private final IUserClientPort userClientPort;
     private final IMessagingClientPort messagingClientPort;
+    private final TraceabilityRecorder traceabilityRecorder;
 
-    public OrderCancelUseCase(IOrderPersistencePort orderPersistencePort, IUserClientPort userClientPort, IMessagingClientPort messagingClientPort) {
+    public OrderCancelUseCase(IOrderPersistencePort orderPersistencePort, IUserClientPort userClientPort, IMessagingClientPort messagingClientPort, TraceabilityRecorder traceabilityRecorder) {
         this.orderPersistencePort = orderPersistencePort;
         this.userClientPort = userClientPort;
         this.messagingClientPort = messagingClientPort;
+        this.traceabilityRecorder = traceabilityRecorder;
     }
 
     @Override
@@ -47,8 +49,13 @@ public class OrderCancelUseCase implements IOrderCancelServicePort {
             throw new DomainException(DomainErrorMessages.ORDER_NOT_IN_PENDING_TO_CANCEL);
         }
 
+        String previousStatus = order.getStatus().toString();
         order.setStatus(OrderStatus.CANCELADO);
 
-        return orderPersistencePort.saveOrder(order);
+        OrderModel savedOrder = orderPersistencePort.saveOrder(order);
+
+        traceabilityRecorder.recordTrace(savedOrder, previousStatus, order.getChefId());
+
+        return savedOrder;
     }
 }

@@ -7,9 +7,12 @@ import co.com.pragma.domain.validation.CreateDishValidator;
 import co.com.pragma.domain.validation.RestaurantValidator;
 import co.com.pragma.domain.validation.UpdateDishValidator;
 import co.com.pragma.infrastructure.out.feign.adapter.MessagingClientAdapter;
+import co.com.pragma.infrastructure.out.feign.adapter.TraceabilityClientAdapter;
 import co.com.pragma.infrastructure.out.feign.adapter.UserClientAdapter;
 import co.com.pragma.infrastructure.out.feign.client.IMessagingFeignClient;
+import co.com.pragma.infrastructure.out.feign.client.ITraceabilityFeignClient;
 import co.com.pragma.infrastructure.out.feign.client.IUserFeignClient;
+import co.com.pragma.infrastructure.out.feign.mapper.ITraceabilityMapper;
 import co.com.pragma.infrastructure.out.jpa.adapter.RestaurantJpaAdapter;
 import co.com.pragma.infrastructure.out.jpa.adapter.DishJpaAdapter;
 import co.com.pragma.infrastructure.out.jpa.adapter.CategoryJpaAdapter;
@@ -34,6 +37,8 @@ public class BeanConfiguration {
     private final IUserFeignClient iUserFeignClient;
     private final IOrderPersistencePort iOrderPersistencePort;
     private final IMessagingFeignClient iMessagingFeignClient;
+    private final ITraceabilityFeignClient traceabilityFeignClient;
+    private final ITraceabilityMapper traceabilityMapper;
 
 
     @Bean
@@ -121,8 +126,8 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public IAssignOrderServicePort iAssignOrderServicePort() {
-        return new AssignOrderUseCase(iOrderPersistencePort, userClientPort(iUserFeignClient));
+    public IAssignOrderServicePort iAssignOrderServicePort(TraceabilityRecorder recorder) {
+        return new AssignOrderUseCase(iOrderPersistencePort, userClientPort(iUserFeignClient), recorder);
     }
 
     @Bean
@@ -130,26 +135,39 @@ public class BeanConfiguration {
         return new MessagingClientAdapter(messagingFeignClient);
     }
     @Bean
-    public IOrderReadyServicePort orderReadyServicePort() {
+    public IOrderReadyServicePort orderReadyServicePort(TraceabilityRecorder recorder) {
         return new OrderReadyUseCase(
                 iOrderPersistencePort,
                 userClientPort(iUserFeignClient),
-                messagingClientPort(iMessagingFeignClient)
+                messagingClientPort(iMessagingFeignClient),
+                recorder
         );
     }
 
     @Bean
-    public IOrderDeliverServicePort iOrderDeliverServicePort() {
-        return new OrderDeliverUseCase(iOrderPersistencePort);
+    public IOrderDeliverServicePort iOrderDeliverServicePort(TraceabilityRecorder recorder) {
+        return new OrderDeliverUseCase(iOrderPersistencePort, recorder);
     }
 
     @Bean
-    public IOrderCancelServicePort orderCancelServicePort() {
+    public IOrderCancelServicePort orderCancelServicePort(TraceabilityRecorder recorder) {
         return new OrderCancelUseCase(
                 iOrderPersistencePort,
                 userClientPort(iUserFeignClient),
-                messagingClientPort(iMessagingFeignClient)
+                messagingClientPort(iMessagingFeignClient),
+                recorder
         );
+    }
+
+    @Bean
+    public ITraceabilityClientPort traceabilityClientPort() {
+        return new TraceabilityClientAdapter(traceabilityFeignClient, traceabilityMapper);
+    }
+
+    @Bean
+    public TraceabilityRecorder traceabilityRecorder(IUserClientPort userClientPort,
+                                                     ITraceabilityClientPort traceabilityClientPort) {
+        return new TraceabilityRecorder(userClientPort, traceabilityClientPort);
     }
 
 }

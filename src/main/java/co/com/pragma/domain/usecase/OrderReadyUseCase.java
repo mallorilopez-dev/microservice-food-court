@@ -10,14 +10,21 @@ import co.com.pragma.domain.spi.IMessagingClientPort;
 import co.com.pragma.domain.spi.IOrderPersistencePort;
 import co.com.pragma.domain.spi.IUserClientPort;
 import co.com.pragma.domain.util.DomainConstants;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
+
 public class OrderReadyUseCase implements IOrderReadyServicePort {
 
     private final IOrderPersistencePort orderPersistencePort;
     private final IUserClientPort userClientPort;
     private final IMessagingClientPort messagingClientPort;
+    private final TraceabilityRecorder traceabilityRecorder;
+
+    public OrderReadyUseCase(IOrderPersistencePort orderPersistencePort, IUserClientPort userClientPort, IMessagingClientPort messagingClientPort, TraceabilityRecorder traceabilityRecorder) {
+        this.orderPersistencePort = orderPersistencePort;
+        this.userClientPort = userClientPort;
+        this.messagingClientPort = messagingClientPort;
+        this.traceabilityRecorder = traceabilityRecorder;
+    }
 
     @Override
     public OrderModel setOrderReady(Long orderId) {
@@ -40,13 +47,15 @@ public class OrderReadyUseCase implements IOrderReadyServicePort {
         String pin = generateSecurityPin();
         order.setSecurityPin(pin);
 
+        String previousStatus = order.getStatus().toString();
         order.setStatus(OrderStatus.LISTO);
 
         OrderModel savedOrder = orderPersistencePort.saveOrder(order);
 
         String message = DomainConstants.ORDER_READY_SMS_TEMPLATE.format(pin);
-
         messagingClientPort.sendSms(user.getPhone(), message);
+
+        traceabilityRecorder.recordTrace(savedOrder, previousStatus, order.getChefId());
 
         return savedOrder;
     }
