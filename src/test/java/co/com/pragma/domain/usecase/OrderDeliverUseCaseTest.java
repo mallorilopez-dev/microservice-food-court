@@ -20,23 +20,27 @@ class OrderDeliverUseCaseTest {
 
     @Mock
     private IOrderPersistencePort orderPersistencePort;
+    @Mock
+    private TraceabilityRecorder traceabilityRecorder;
 
     private OrderDeliverUseCase orderDeliverUseCase;
 
     @BeforeEach
     void setUp() {
-        orderDeliverUseCase = new OrderDeliverUseCase(orderPersistencePort);
+        orderDeliverUseCase = new OrderDeliverUseCase(orderPersistencePort, traceabilityRecorder);
     }
 
     @Test
     void shouldDeliverOrderSuccessfully() {
         Long orderId = 1L;
         String correctPin = "123456";
+        Long chefId = 5L;
 
         OrderModel orderReady = new OrderModel();
         orderReady.setId(orderId);
         orderReady.setStatus(OrderStatus.LISTO);
         orderReady.setSecurityPin(correctPin);
+        orderReady.setChefId(chefId);
 
         when(orderPersistencePort.getOrderById(orderId)).thenReturn(orderReady);
         when(orderPersistencePort.saveOrder(any(OrderModel.class))).thenAnswer(i -> i.getArgument(0));
@@ -50,6 +54,12 @@ class OrderDeliverUseCaseTest {
         verify(orderPersistencePort).saveOrder(argThat(order ->
                 order.getStatus().equals(OrderStatus.ENTREGADO)
         ));
+        verify(traceabilityRecorder, times(1)).recordTrace(
+                deliveredOrder,
+                OrderStatus.LISTO.toString(),
+                chefId
+        );
+        verify(orderPersistencePort).getOrderById(orderId);
     }
 
     @Test
@@ -67,6 +77,7 @@ class OrderDeliverUseCaseTest {
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(orderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -89,6 +100,7 @@ class OrderDeliverUseCaseTest {
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(orderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -112,5 +124,6 @@ class OrderDeliverUseCaseTest {
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(orderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 }

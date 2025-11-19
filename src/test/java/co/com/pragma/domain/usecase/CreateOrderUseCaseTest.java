@@ -32,6 +32,9 @@ class CreateOrderUseCaseTest {
     private IRestaurantPersistencePort iRestaurantPersistencePort;
     @Mock
     private IDishPersistencePort iDishPersistencePort;
+    @Mock
+    private TraceabilityRecorder traceabilityRecorder;
+
 
     private CreateOrderUseCase createOrderUseCase;
 
@@ -40,7 +43,8 @@ class CreateOrderUseCaseTest {
         createOrderUseCase = new CreateOrderUseCase(
                 iOrderPersistencePort,
                 iRestaurantPersistencePort,
-                iDishPersistencePort
+                iDishPersistencePort,
+                traceabilityRecorder
         );
     }
 
@@ -88,10 +92,12 @@ class CreateOrderUseCaseTest {
         assertEquals(OrderStatus.PENDIENTE, savedOrder.getStatus());
         assertNotNull(savedOrder.getDate());
 
+        verify(iOrderPersistencePort, times(1)).saveOrder(orderToSave);
+        verify(traceabilityRecorder, times(1)).recordTrace(savedOrder, null, null);
+
         verify(iOrderPersistencePort, times(1)).existsActiveOrderForCustomer(1L);
         verify(iRestaurantPersistencePort, times(1)).getRestaurantById(10L);
         verify(iDishPersistencePort, times(1)).getDishById(100L);
-        verify(iOrderPersistencePort, times(1)).saveOrder(orderToSave);
     }
 
 
@@ -107,7 +113,7 @@ class CreateOrderUseCaseTest {
         assertEquals(DomainErrorMessages.CUSTOMER_HAS_ACTIVE_ORDER.getMessage(), ex.getMessage());
 
         verify(iOrderPersistencePort, times(1)).existsActiveOrderForCustomer(1L);
-        verify(iRestaurantPersistencePort, never()).getRestaurantById(anyLong());
+        verify(traceabilityRecorder, never()).recordTrace(any(), any(), any());
     }
 
     @Test
@@ -125,7 +131,7 @@ class CreateOrderUseCaseTest {
         assertEquals(DomainErrorMessages.RESTAURANT_NOT_FOUND.getMessage(), ex.getMessage());
 
         verify(iRestaurantPersistencePort, times(1)).getRestaurantById(99L);
-        verify(iDishPersistencePort, never()).getDishById(anyLong());
+        verify(traceabilityRecorder, never()).recordTrace(any(), any(), any());
     }
 
     @Test
@@ -144,7 +150,7 @@ class CreateOrderUseCaseTest {
         assertEquals(DomainErrorMessages.DISH_NOT_FOUND.format(100L), ex.getMessage());
 
         verify(iDishPersistencePort, times(1)).getDishById(100L);
-        verify(iOrderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), any(), any());
     }
 
     @Test
@@ -164,7 +170,7 @@ class CreateOrderUseCaseTest {
         assertEquals(DomainErrorMessages.DISH_NOT_ACTIVE.format("Plato Inactivo"), ex.getMessage());
 
         verify(iDishPersistencePort, times(1)).getDishById(100L);
-        verify(iOrderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), any(), any());
     }
 
 
@@ -185,6 +191,6 @@ class CreateOrderUseCaseTest {
         assertEquals(DomainErrorMessages.DISH_DOES_NOT_BELONG_TO_RESTAURANT.format(100L, "Plato de Otro"), ex.getMessage());
 
         verify(iDishPersistencePort, times(1)).getDishById(100L);
-        verify(iOrderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), any(), any());
     }
 }

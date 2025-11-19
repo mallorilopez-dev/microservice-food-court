@@ -28,6 +28,8 @@ class OrderCancelUseCaseTest {
     private IUserClientPort userClientPort;
     @Mock
     private IMessagingClientPort messagingClientPort;
+    @Mock
+    private TraceabilityRecorder traceabilityRecorder;
 
     private OrderCancelUseCase orderCancelUseCase;
 
@@ -36,7 +38,8 @@ class OrderCancelUseCaseTest {
         orderCancelUseCase = new OrderCancelUseCase(
                 orderPersistencePort,
                 userClientPort,
-                messagingClientPort
+                messagingClientPort,
+                traceabilityRecorder
         );
     }
 
@@ -45,6 +48,7 @@ class OrderCancelUseCaseTest {
         Long orderId = 1L;
         Long customerId = 10L;
         String phone = "+573001234567";
+        final String PREVIOUS_STATUS = OrderStatus.PENDIENTE.toString();
 
         OrderModel existingOrder = new OrderModel();
         existingOrder.setId(orderId);
@@ -66,8 +70,13 @@ class OrderCancelUseCaseTest {
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(userClientPort).getUserById(customerId);
-        verify(messagingClientPort, never()).sendSms(anyString(), anyString());
         verify(orderPersistencePort).saveOrder(existingOrder);
+        verify(traceabilityRecorder, times(1)).recordTrace(
+                cancelledOrder,
+                PREVIOUS_STATUS,
+                cancelledOrder.getChefId()
+        );
+        verify(messagingClientPort, never()).sendSms(anyString(), anyString());
     }
 
     @Test
@@ -84,6 +93,7 @@ class OrderCancelUseCaseTest {
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(userClientPort, never()).getUserById(anyLong());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -102,6 +112,10 @@ class OrderCancelUseCaseTest {
             orderCancelUseCase.cancelOrder(orderId, impostorId);
         });
         assertEquals(DomainErrorMessages.ORDER_NOT_OWNED_BY_CUSTOMER.getMessage(), ex.getMessage());
+
+        verify(userClientPort, never()).getUserById(anyLong());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
+
     }
 
     @Test
@@ -129,9 +143,9 @@ class OrderCancelUseCaseTest {
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(userClientPort).getUserById(customerId);
-
         verify(messagingClientPort, never()).sendSms(anyString(), anyString());
         verify(orderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -161,5 +175,6 @@ class OrderCancelUseCaseTest {
         verify(messagingClientPort, times(1)).sendSms(phone, expectedMessage);
 
         verify(orderPersistencePort, never()).saveOrder(any());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 }

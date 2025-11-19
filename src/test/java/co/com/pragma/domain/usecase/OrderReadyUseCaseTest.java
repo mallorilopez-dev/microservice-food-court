@@ -27,6 +27,8 @@ class OrderReadyUseCaseTest {
     private IUserClientPort userClientPort;
     @Mock
     private IMessagingClientPort messagingClientPort;
+    @Mock
+    private TraceabilityRecorder traceabilityRecorder;
 
     private OrderReadyUseCase orderReadyUseCase;
 
@@ -35,7 +37,8 @@ class OrderReadyUseCaseTest {
         orderReadyUseCase = new OrderReadyUseCase(
                 orderPersistencePort,
                 userClientPort,
-                messagingClientPort
+                messagingClientPort,
+                traceabilityRecorder
         );
     }
 
@@ -43,13 +46,16 @@ class OrderReadyUseCaseTest {
     void shouldSetOrderReadyAndSendSmsSuccessfully() {
         Long orderId = 1L;
         Long customerId = 10L;
+        Long chefId = 5L;
         String clientPhone = "+573001234567";
+        final String PREVIOUS_STATUS = OrderStatus.EN_PREPARACION.toString();
 
         OrderModel order = new OrderModel();
         order.setId(orderId);
         order.setCustomerId(customerId);
         order.setStatus(OrderStatus.EN_PREPARACION);
         order.setRestaurantId(5L);
+        order.setChefId(chefId);
 
         UserSummaryModel user = new UserSummaryModel();
         user.setId(customerId);
@@ -66,6 +72,11 @@ class OrderReadyUseCaseTest {
         assertEquals(OrderStatus.LISTO, result.getStatus());
         assertNotNull(result.getSecurityPin());
         assertEquals(6, result.getSecurityPin().length());
+        verify(traceabilityRecorder, times(1)).recordTrace(
+                result,
+                PREVIOUS_STATUS,
+                chefId
+        );
 
         verify(orderPersistencePort).getOrderById(orderId);
         verify(userClientPort).getUserById(customerId);
@@ -91,6 +102,7 @@ class OrderReadyUseCaseTest {
         verify(orderPersistencePort).getOrderById(orderId);
         verify(userClientPort, never()).getUserById(anyLong());
         verify(messagingClientPort, never()).sendSms(anyString(), anyString());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -111,6 +123,7 @@ class OrderReadyUseCaseTest {
         verify(orderPersistencePort).getOrderById(orderId);
         verify(userClientPort, never()).getUserById(anyLong());
         verify(messagingClientPort, never()).sendSms(anyString(), anyString());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -139,5 +152,6 @@ class OrderReadyUseCaseTest {
         verify(userClientPort).getUserById(customerId);
         verify(orderPersistencePort, never()).saveOrder(any());
         verify(messagingClientPort, never()).sendSms(anyString(), anyString());
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 }

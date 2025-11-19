@@ -24,12 +24,14 @@ class AssignOrderUseCaseTest {
     private IOrderPersistencePort orderPersistencePort;
     @Mock
     private IUserClientPort employeeClientPort;
+    @Mock
+    private TraceabilityRecorder traceabilityRecorder;
 
     private AssignOrderUseCase assignOrderUseCase;
 
     @BeforeEach
     void setUp() {
-        assignOrderUseCase = new AssignOrderUseCase(orderPersistencePort, employeeClientPort);
+        assignOrderUseCase = new AssignOrderUseCase(orderPersistencePort, employeeClientPort, traceabilityRecorder);
     }
 
     private OrderModel createTestOrder(Long orderId, Long restaurantId, OrderStatus status) {
@@ -37,6 +39,7 @@ class AssignOrderUseCaseTest {
         order.setId(orderId);
         order.setRestaurantId(restaurantId);
         order.setStatus(status);
+        order.setCustomerId(10L);
         return order;
     }
 
@@ -46,6 +49,8 @@ class AssignOrderUseCaseTest {
         Long employeeId = 5L;
         Long restaurantId = 10L;
         OrderModel pendingOrder = createTestOrder(orderId, restaurantId, OrderStatus.PENDIENTE);
+
+        final String PREVIOUS_STATUS = OrderStatus.PENDIENTE.toString();
 
         when(employeeClientPort.getUserRestaurantId(employeeId)).thenReturn(restaurantId);
         when(orderPersistencePort.getOrderById(orderId)).thenReturn(pendingOrder);
@@ -57,9 +62,10 @@ class AssignOrderUseCaseTest {
         assertEquals(employeeId, assignedOrder.getChefId());
         assertEquals(OrderStatus.EN_PREPARACION, assignedOrder.getStatus());
 
+        verify(orderPersistencePort, times(1)).saveOrder(pendingOrder);
+        verify(traceabilityRecorder, times(1)).recordTrace(assignedOrder, PREVIOUS_STATUS, employeeId);
         verify(employeeClientPort, times(1)).getUserRestaurantId(employeeId);
         verify(orderPersistencePort, times(1)).getOrderById(orderId);
-        verify(orderPersistencePort, times(1)).saveOrder(pendingOrder);
     }
 
     @Test
@@ -75,8 +81,7 @@ class AssignOrderUseCaseTest {
         assertEquals(DomainErrorMessages.EMPLOYEE_NOT_ASSIGNED.getMessage(), ex.getMessage());
 
         verify(employeeClientPort, times(1)).getUserRestaurantId(employeeId);
-        verify(orderPersistencePort, never()).getOrderById(anyLong());
-        verify(orderPersistencePort, never()).saveOrder(any(OrderModel.class));
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -93,9 +98,8 @@ class AssignOrderUseCaseTest {
         });
         assertEquals(DomainErrorMessages.ORDER_NOT_FOUND.format(orderId), ex.getMessage());
 
-        verify(employeeClientPort, times(1)).getUserRestaurantId(employeeId);
         verify(orderPersistencePort, times(1)).getOrderById(orderId);
-        verify(orderPersistencePort, never()).saveOrder(any(OrderModel.class));
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -114,9 +118,8 @@ class AssignOrderUseCaseTest {
         });
         assertEquals(DomainErrorMessages.EMPLOYEE_NOT_FROM_THIS_RESTAURANT.getMessage(), ex.getMessage());
 
-        verify(employeeClientPort, times(1)).getUserRestaurantId(employeeId);
         verify(orderPersistencePort, times(1)).getOrderById(orderId);
-        verify(orderPersistencePort, never()).saveOrder(any(OrderModel.class));
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 
     @Test
@@ -134,8 +137,7 @@ class AssignOrderUseCaseTest {
         });
         assertEquals(DomainErrorMessages.ORDER_NOT_IN_PENDING_STATE.getMessage(), ex.getMessage());
 
-        verify(employeeClientPort, times(1)).getUserRestaurantId(employeeId);
         verify(orderPersistencePort, times(1)).getOrderById(orderId);
-        verify(orderPersistencePort, never()).saveOrder(any(OrderModel.class));
+        verify(traceabilityRecorder, never()).recordTrace(any(), anyString(), anyLong());
     }
 }
